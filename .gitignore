@@ -2,6 +2,8 @@
 vendor/crowdsec/bouncer/*
 !vendor/crowdsec/bouncer/src
 !vendor/crowdsec/bouncer/LICENSE
+php-scoper.phar
+build/
 
 
 #Tools

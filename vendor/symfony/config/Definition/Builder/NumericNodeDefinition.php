@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder;
 
-namespace Symfony\Component\Config\Definition\Builder;
-
-use Symfony\Component\Config\Definition\Exception\InvalidDefinitionException;
-
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Exception\InvalidDefinitionException;
 /**
  * Abstract class that contains common code of integer and float node definitions.
  *
@@ -22,7 +20,6 @@ abstract class NumericNodeDefinition extends ScalarNodeDefinition
 {
     protected $min;
     protected $max;
-
     /**
      * Ensures that the value is smaller than the given reference.
      *
@@ -38,10 +35,8 @@ abstract class NumericNodeDefinition extends ScalarNodeDefinition
             throw new \InvalidArgumentException(sprintf('You cannot define a max(%s) as you already have a min(%s).', $max, $this->min));
         }
         $this->max = $max;
-
         return $this;
     }
-
     /**
      * Ensures that the value is bigger than the given reference.
      *
@@ -57,10 +52,8 @@ abstract class NumericNodeDefinition extends ScalarNodeDefinition
             throw new \InvalidArgumentException(sprintf('You cannot define a min(%s) as you already have a max(%s).', $min, $this->max));
         }
         $this->min = $min;
-
         return $this;
     }
-
     /**
      * {@inheritdoc}
      *

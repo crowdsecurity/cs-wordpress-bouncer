@@ -1,6 +1,6 @@
 <?php
 
-namespace IPLib\Address;
+namespace CrowdSec\Vendor\IPLib\Address;
 
 /**
  * Types of IP addresses.
@@ -13,14 +13,12 @@ class Type
      * @var int
      */
     const T_IPv4 = 4;
-
     /**
      * IPv6 address.
      *
      * @var int
      */
     const T_IPv6 = 6;
-
     /**
      * Get the name of a type.
      *

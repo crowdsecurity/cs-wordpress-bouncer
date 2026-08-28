@@ -16,13 +16,13 @@
     <issueHandlers>
         <UndefinedInterfaceMethod>
             <errorLevel type="suppress">
-                <referencedMethod name="Symfony\Component\Config\Definition\Builder\NodeParentInterface::integerNode"/>
-                <referencedMethod name="Symfony\Component\Config\Definition\Builder\NodeParentInterface::scalarNode"/>
+                <referencedMethod name="CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\NodeParentInterface::integerNode"/>
+                <referencedMethod name="CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\NodeParentInterface::scalarNode"/>
             </errorLevel>
         </UndefinedInterfaceMethod>
         <UndefinedMethod>
             <errorLevel type="suppress">
-                <referencedMethod name="Symfony\Component\Config\Definition\Builder\NodeDefinition::children"/>
+                <referencedMethod name="CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\NodeDefinition::children"/>
             </errorLevel>
         </UndefinedMethod>
     </issueHandlers>

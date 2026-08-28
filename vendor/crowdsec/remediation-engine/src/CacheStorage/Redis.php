@@ -1,15 +1,13 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage;
 
-namespace CrowdSec\RemediationEngine\CacheStorage;
-
-use CrowdSec\RemediationEngine\Configuration\Cache\Redis as RedisCacheConfig;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\Cache\Adapter\RedisAdapter;
-use Symfony\Component\Cache\Adapter\RedisTagAwareAdapter;
-use Symfony\Component\Config\Definition\Processor;
-
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Configuration\Cache\Redis as RedisCacheConfig;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\RedisAdapter;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\RedisTagAwareAdapter;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Processor;
 class Redis extends AbstractCache
 {
     /**
@@ -20,12 +18,9 @@ class Redis extends AbstractCache
     public function __construct(array $configs, ?LoggerInterface $logger = null)
     {
         $this->configure($configs);
-
         try {
             $connection = RedisAdapter::createConnection($this->configs['redis_dsn']);
-            $adapter = !empty($this->configs['use_cache_tags']) ?
-                new RedisTagAwareAdapter($connection) :
-                new RedisAdapter($connection);
+            $adapter = !empty($this->configs['use_cache_tags']) ? new RedisTagAwareAdapter($connection) : new RedisAdapter($connection);
             if ($logger) {
                 $adapter->setLogger($logger);
             }
@@ -37,7 +32,6 @@ class Redis extends AbstractCache
         }
         parent::__construct($this->configs, $adapter, $logger);
     }
-
     /**
      * Process and validate input configurations.
      */

@@ -1,14 +1,12 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\LapiClient;
 
-namespace CrowdSec\LapiClient;
-
-use CrowdSec\LapiClient\Configuration\Metrics as PropertiesConfig;
-use CrowdSec\LapiClient\Configuration\Metrics\Items as ItemsConfig;
-use CrowdSec\LapiClient\Configuration\Metrics\Meta as MetaConfig;
-use Symfony\Component\Config\Definition\Processor;
-
+use CrowdSec\Vendor\CrowdSec\LapiClient\Configuration\Metrics as PropertiesConfig;
+use CrowdSec\Vendor\CrowdSec\LapiClient\Configuration\Metrics\Items as ItemsConfig;
+use CrowdSec\Vendor\CrowdSec\LapiClient\Configuration\Metrics\Meta as MetaConfig;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Processor;
 /**
  * The Metrics class.
  *
@@ -35,55 +33,32 @@ class Metrics
      * @var array
      */
     private $properties;
-
-    public function __construct(
-        array $properties,
-        array $meta,
-        array $items = []
-    ) {
+    public function __construct(array $properties, array $meta, array $items = [])
+    {
         $this->configureProperties($properties);
         $this->configureMeta($meta);
         $this->configureItems($items);
     }
-
     public function toArray(): array
     {
-        return [
-            'remediation_components' => [
-                $this->properties +
-                [
-                    'metrics' => [
-                        [
-                            'meta' => $this->meta,
-                            'items' => $this->items,
-                        ],
-                    ],
-                ],
-            ],
-        ];
+        return ['remediation_components' => [$this->properties + ['metrics' => [['meta' => $this->meta, 'items' => $this->items]]]]];
     }
-
     private function configureItems(array $items): void
     {
         $configuration = new ItemsConfig();
         $processor = new Processor();
         $this->items = $processor->processConfiguration($configuration, [$configuration->cleanConfigs($items)]);
     }
-
     private function configureMeta(array $meta): void
     {
         $configuration = new MetaConfig();
         $processor = new Processor();
         $this->meta = $processor->processConfiguration($configuration, [$configuration->cleanConfigs($meta)]);
     }
-
     private function configureProperties(array $properties): void
     {
         $configuration = new PropertiesConfig();
         $processor = new Processor();
-        $this->properties = $processor->processConfiguration(
-            $configuration,
-            [$configuration->cleanConfigs($properties)]
-        );
+        $this->properties = $processor->processConfiguration($configuration, [$configuration->cleanConfigs($properties)]);
     }
 }

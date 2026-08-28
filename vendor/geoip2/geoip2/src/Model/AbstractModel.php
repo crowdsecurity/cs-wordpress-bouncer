@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace GeoIp2\Model;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\GeoIp2\Model;
 
 /**
  * @ignore
@@ -13,7 +12,6 @@ abstract class AbstractModel implements \JsonSerializable
      * @var array<string, mixed>
      */
     protected $raw;
-
     /**
      * @ignore
      */
@@ -21,7 +19,6 @@ abstract class AbstractModel implements \JsonSerializable
     {
         $this->raw = $raw;
     }
-
     /**
      * @ignore
      *
@@ -33,12 +30,10 @@ abstract class AbstractModel implements \JsonSerializable
             return $this->raw[$field];
         }
         if (preg_match('/^is_/', $field)) {
-            return false;
+            return \false;
         }
-
         return null;
     }
-
     /**
      * @ignore
      *
@@ -49,10 +44,8 @@ abstract class AbstractModel implements \JsonSerializable
         if ($attr !== 'instance' && property_exists($this, $attr)) {
             return $this->{$attr};
         }
-
-        throw new \RuntimeException("Unknown attribute: $attr");
+        throw new \RuntimeException("Unknown attribute: {$attr}");
     }
-
     /**
      * @ignore
      */
@@ -60,7 +53,6 @@ abstract class AbstractModel implements \JsonSerializable
     {
         return $attr !== 'instance' && isset($this->{$attr});
     }
-
     public function jsonSerialize(): array
     {
         return $this->raw;

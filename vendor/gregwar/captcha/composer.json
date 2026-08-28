@@ -1,15 +1,19 @@
 {
-    "name": "gregwar/captcha",
+    "name": "gregwar\/captcha",
     "type": "library",
     "description": "Captcha generator",
-    "keywords": ["captcha", "spam", "bot"],
-    "homepage": "https://github.com/Gregwar/Captcha",
+    "keywords": [
+        "captcha",
+        "spam",
+        "bot"
+    ],
+    "homepage": "https:\/\/github.com\/Gregwar\/Captcha",
     "license": "MIT",
     "authors": [
         {
-            "name": "Grégoire Passault",
+            "name": "Gr\u00e9goire Passault",
             "email": "g.passault@gmail.com",
-            "homepage": "http://www.gregwar.com/"
+            "homepage": "http:\/\/www.gregwar.com\/"
         },
         {
             "name": "Jeremy Livingston",
@@ -20,14 +24,14 @@
         "php": ">=5.3.0",
         "ext-gd": "*",
         "ext-mbstring": "*",
-        "symfony/finder": "*"
+        "symfony\/finder": "*"
     },
     "autoload": {
         "psr-4": {
-            "Gregwar\\": "src/Gregwar"
+            "CrowdSec\\Vendor\\Gregwar\\": "src\/Gregwar"
         }
     },
     "require-dev": {
-        "phpunit/phpunit": "^6.4"
+        "phpunit\/phpunit": "^6.4"
     }
 }

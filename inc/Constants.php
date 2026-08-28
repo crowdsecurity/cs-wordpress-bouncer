@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CrowdSecWordPressBouncer;
 
-use CrowdSecBouncer\Constants as LibConstants;
+use CrowdSec\Vendor\CrowdSecBouncer\Constants as LibConstants;
 
 /**
  * All plugin constants are defined here.

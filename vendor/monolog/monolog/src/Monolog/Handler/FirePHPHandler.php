@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,12 +9,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Monolog\Handler;
 
-namespace Monolog\Handler;
-
-use Monolog\Formatter\WildfireFormatter;
-use Monolog\Formatter\FormatterInterface;
-
+use CrowdSec\Vendor\Monolog\Formatter\WildfireFormatter;
+use CrowdSec\Vendor\Monolog\Formatter\FormatterInterface;
 /**
  * Simple FirePHP Handler (http://www.firephp.org/), which uses the Wildfire protocol.
  *
@@ -24,42 +23,34 @@ use Monolog\Formatter\FormatterInterface;
 class FirePHPHandler extends AbstractProcessingHandler
 {
     use WebRequestRecognizerTrait;
-
     /**
      * WildFire JSON header message format
      */
     protected const PROTOCOL_URI = 'http://meta.wildfirehq.org/Protocol/JsonStream/0.2';
-
     /**
      * FirePHP structure for parsing messages & their presentation
      */
     protected const STRUCTURE_URI = 'http://meta.firephp.org/Wildfire/Structure/FirePHP/FirebugConsole/0.1';
-
     /**
      * Must reference a "known" plugin, otherwise headers won't display in FirePHP
      */
     protected const PLUGIN_URI = 'http://meta.firephp.org/Wildfire/Plugin/FirePHP/Library-FirePHPCore/0.3';
-
     /**
      * Header prefix for Wildfire to recognize & parse headers
      */
     protected const HEADER_PREFIX = 'X-Wf';
-
     /**
      * Whether or not Wildfire vendor-specific headers have been generated & sent yet
      * @var bool
      */
-    protected static $initialized = false;
-
+    protected static $initialized = \false;
     /**
      * Shared static message index between potentially multiple handlers
      * @var int
      */
     protected static $messageIndex = 1;
-
     /** @var bool */
-    protected static $sendHeaders = true;
-
+    protected static $sendHeaders = \true;
     /**
      * Base header creation function used by init headers & record headers
      *
@@ -73,10 +64,8 @@ class FirePHPHandler extends AbstractProcessingHandler
     protected function createHeader(array $meta, string $message): array
     {
         $header = sprintf('%s-%s', static::HEADER_PREFIX, join('-', $meta));
-
         return [$header => $message];
     }
-
     /**
      * Creates message header from record
      *
@@ -92,12 +81,8 @@ class FirePHPHandler extends AbstractProcessingHandler
     {
         // Wildfire is extensible to support multiple protocols & plugins in a single request,
         // but we're not taking advantage of that (yet), so we're using "1" for simplicity's sake.
-        return $this->createHeader(
-            [1, 1, 1, self::$messageIndex++],
-            $record['formatted']
-        );
+        return $this->createHeader([1, 1, 1, self::$messageIndex++], $record['formatted']);
     }
-
     /**
      * {@inheritDoc}
      */
@@ -105,7 +90,6 @@ class FirePHPHandler extends AbstractProcessingHandler
     {
         return new WildfireFormatter();
     }
-
     /**
      * Wildfire initialization headers to enable message parsing
      *
@@ -117,13 +101,8 @@ class FirePHPHandler extends AbstractProcessingHandler
     protected function getInitHeaders(): array
     {
         // Initial payload consists of required headers for Wildfire
-        return array_merge(
-            $this->createHeader(['Protocol', 1], static::PROTOCOL_URI),
-            $this->createHeader([1, 'Structure', 1], static::STRUCTURE_URI),
-            $this->createHeader([1, 'Plugin', 1], static::PLUGIN_URI)
-        );
+        return array_merge($this->createHeader(['Protocol', 1], static::PROTOCOL_URI), $this->createHeader([1, 'Structure', 1], static::STRUCTURE_URI), $this->createHeader([1, 'Plugin', 1], static::PLUGIN_URI));
     }
-
     /**
      * Send header string to the client
      */
@@ -133,7 +112,6 @@ class FirePHPHandler extends AbstractProcessingHandler
             header(sprintf('%s: %s', $header, $content));
         }
     }
-
     /**
      * Creates & sends header for a record, ensuring init headers have been sent prior
      *
@@ -145,36 +123,30 @@ class FirePHPHandler extends AbstractProcessingHandler
         if (!self::$sendHeaders || !$this->isWebRequest()) {
             return;
         }
-
         // WildFire-specific headers must be sent prior to any messages
         if (!self::$initialized) {
-            self::$initialized = true;
-
+            self::$initialized = \true;
             self::$sendHeaders = $this->headersAccepted();
             if (!self::$sendHeaders) {
                 return;
             }
-
             foreach ($this->getInitHeaders() as $header => $content) {
                 $this->sendHeader($header, $content);
             }
         }
-
         $header = $this->createRecordHeader($record);
         if (trim(current($header)) !== '') {
             $this->sendHeader(key($header), current($header));
         }
     }
-
     /**
      * Verifies if the headers are accepted by the current user agent
      */
     protected function headersAccepted(): bool
     {
         if (!empty($_SERVER['HTTP_USER_AGENT']) && preg_match('{\bFirePHP/\d+\.\d+\b}', $_SERVER['HTTP_USER_AGENT'])) {
-            return true;
+            return \true;
         }
-
         return isset($_SERVER['HTTP_X_FIREPHP_VERSION']);
     }
 }

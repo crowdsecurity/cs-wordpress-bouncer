@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,14 +9,12 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Monolog\Handler;
 
-namespace Monolog\Handler;
-
-use Gelf\PublisherInterface;
-use Monolog\Logger;
-use Monolog\Formatter\GelfMessageFormatter;
-use Monolog\Formatter\FormatterInterface;
-
+use CrowdSec\Vendor\Gelf\PublisherInterface;
+use CrowdSec\Vendor\Monolog\Logger;
+use CrowdSec\Vendor\Monolog\Formatter\GelfMessageFormatter;
+use CrowdSec\Vendor\Monolog\Formatter\FormatterInterface;
 /**
  * Handler to send messages to a Graylog2 (http://www.graylog2.org) server
  *
@@ -28,17 +27,14 @@ class GelfHandler extends AbstractProcessingHandler
      * @var PublisherInterface the publisher object that sends the message to the server
      */
     protected $publisher;
-
     /**
      * @param PublisherInterface $publisher a gelf publisher object
      */
-    public function __construct(PublisherInterface $publisher, $level = Logger::DEBUG, bool $bubble = true)
+    public function __construct(PublisherInterface $publisher, $level = Logger::DEBUG, bool $bubble = \true)
     {
         parent::__construct($level, $bubble);
-
         $this->publisher = $publisher;
     }
-
     /**
      * {@inheritDoc}
      */
@@ -46,7 +42,6 @@ class GelfHandler extends AbstractProcessingHandler
     {
         $this->publisher->publish($record['formatted']);
     }
-
     /**
      * {@inheritDoc}
      */

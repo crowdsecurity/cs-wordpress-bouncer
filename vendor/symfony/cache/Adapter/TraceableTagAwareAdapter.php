@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Adapter;
 
-namespace Symfony\Component\Cache\Adapter;
-
-use Symfony\Contracts\Cache\TagAwareCacheInterface;
-
+use CrowdSec\Vendor\Symfony\Contracts\Cache\TagAwareCacheInterface;
 /**
  * @author Robin Chalas <robin.chalas@gmail.com>
  */
@@ -22,7 +20,6 @@ class TraceableTagAwareAdapter extends TraceableAdapter implements TagAwareAdapt
     {
         parent::__construct($pool);
     }
-
     /**
      * {@inheritdoc}
      */
@@ -32,7 +29,7 @@ class TraceableTagAwareAdapter extends TraceableAdapter implements TagAwareAdapt
         try {
             return $event->result = $this->pool->invalidateTags($tags);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
 }

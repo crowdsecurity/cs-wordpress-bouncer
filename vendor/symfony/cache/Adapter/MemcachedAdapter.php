@@ -8,14 +8,12 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Adapter;
 
-namespace Symfony\Component\Cache\Adapter;
-
-use Symfony\Component\Cache\Exception\CacheException;
-use Symfony\Component\Cache\Exception\InvalidArgumentException;
-use Symfony\Component\Cache\Marshaller\DefaultMarshaller;
-use Symfony\Component\Cache\Marshaller\MarshallerInterface;
-
+use CrowdSec\Vendor\Symfony\Component\Cache\Exception\CacheException;
+use CrowdSec\Vendor\Symfony\Component\Cache\Exception\InvalidArgumentException;
+use CrowdSec\Vendor\Symfony\Component\Cache\Marshaller\DefaultMarshaller;
+use CrowdSec\Vendor\Symfony\Component\Cache\Marshaller\MarshallerInterface;
 /**
  * @author Rob Frawley 2nd <rmf@src.run>
  * @author Nicolas Grekas <p@tchwork.com>
@@ -27,15 +25,12 @@ class MemcachedAdapter extends AbstractAdapter
      * {@see \Symfony\Contracts\Cache\ItemInterface::RESERVED_CHARACTERS} that are legal in Memcached.
      * Note: don’t use {@see \Symfony\Component\Cache\Adapter\AbstractAdapter::NS_SEPARATOR}.
      */
-    private const RESERVED_MEMCACHED = " \n\r\t\v\f\0";
+    private const RESERVED_MEMCACHED = " \n\r\t\v\f\x00";
     private const RESERVED_PSR6 = '@()\{}/';
-
     protected $maxIdLength = 250;
-
     private $marshaller;
     private $client;
     private $lazyClient;
-
     /**
      * Using a MemcachedAdapter with a TagAwareAdapter for storing tags is discouraged.
      * Using a RedisAdapter is recommended instead. If you cannot do otherwise, be aware that:
@@ -49,7 +44,7 @@ class MemcachedAdapter extends AbstractAdapter
     public function __construct(\Memcached $client, string $namespace = '', int $defaultLifetime = 0, ?MarshallerInterface $marshaller = null)
     {
         if (!static::isSupported()) {
-            throw new CacheException('Memcached '.(\PHP_VERSION_ID >= 80100 ? '> 3.1.5' : '>= 2.2.0').' is required.');
+            throw new CacheException('Memcached ' . (\PHP_VERSION_ID >= 80100 ? '> 3.1.5' : '>= 2.2.0') . ' is required.');
         }
         if ('Memcached' === \get_class($client)) {
             $opt = $client->getOption(\Memcached::OPT_SERIALIZER);
@@ -61,17 +56,14 @@ class MemcachedAdapter extends AbstractAdapter
         } else {
             $this->lazyClient = $client;
         }
-
         parent::__construct($namespace, $defaultLifetime);
         $this->enableVersioning();
         $this->marshaller = $marshaller ?? new DefaultMarshaller();
     }
-
     public static function isSupported()
     {
         return \extension_loaded('memcached') && version_compare(phpversion('memcached'), \PHP_VERSION_ID >= 80100 ? '3.1.6' : '2.2.0', '>=');
     }
-
     /**
      * Creates a Memcached instance.
      *
@@ -95,14 +87,15 @@ class MemcachedAdapter extends AbstractAdapter
             throw new InvalidArgumentException(sprintf('MemcachedAdapter::createClient() expects array or string as first argument, "%s" given.', get_debug_type($servers)));
         }
         if (!static::isSupported()) {
-            throw new CacheException('Memcached '.(\PHP_VERSION_ID >= 80100 ? '> 3.1.5' : '>= 2.2.0').' is required.');
+            throw new CacheException('Memcached ' . (\PHP_VERSION_ID >= 80100 ? '> 3.1.5' : '>= 2.2.0') . ' is required.');
         }
-        set_error_handler(function ($type, $msg, $file, $line) { throw new \ErrorException($msg, 0, $type, $file, $line); });
+        set_error_handler(function ($type, $msg, $file, $line) {
+            throw new \ErrorException($msg, 0, $type, $file, $line);
+        });
         try {
             $client = new \Memcached($options['persistent_id'] ?? null);
             $username = $options['username'] ?? null;
             $password = $options['password'] ?? null;
-
             // parse any DSN in $servers
             foreach ($servers as $i => $dsn) {
                 if (\is_array($dsn)) {
@@ -117,22 +110,20 @@ class MemcachedAdapter extends AbstractAdapter
                         $username = rawurldecode($username);
                         $password = null !== $password ? rawurldecode($password) : null;
                     }
-
-                    return 'file:'.($m[1] ?? '');
+                    return 'file:' . ($m[1] ?? '');
                 }, $dsn);
-                if (false === $params = parse_url($params)) {
+                if (\false === $params = parse_url($params)) {
                     throw new InvalidArgumentException('Invalid Memcached DSN.');
                 }
                 $query = $hosts = [];
                 if (isset($params['query'])) {
                     parse_str($params['query'], $query);
-
                     if (isset($query['host'])) {
                         if (!\is_array($hosts = $query['host'])) {
                             throw new InvalidArgumentException('Invalid Memcached DSN: query parameter "host" must be an array.');
                         }
                         foreach ($hosts as $host => $weight) {
-                            if (false === $port = strrpos($host, ':')) {
+                            if (\false === $port = strrpos($host, ':')) {
                                 $hosts[$host] = [$host, 11211, (int) $weight];
                             } else {
                                 $hosts[$host] = [substr($host, 0, $port), (int) substr($host, 1 + $port), (int) $weight];
@@ -154,54 +145,44 @@ class MemcachedAdapter extends AbstractAdapter
                     $params['weight'] = $m[1];
                     $params['path'] = substr($params['path'], 0, -\strlen($m[0]));
                 }
-                $params += [
-                    'host' => $params['host'] ?? $params['path'],
-                    'port' => isset($params['host']) ? 11211 : null,
-                    'weight' => 0,
-                ];
+                $params += ['host' => $params['host'] ?? $params['path'], 'port' => isset($params['host']) ? 11211 : null, 'weight' => 0];
                 if ($query) {
                     $params += $query;
                     $options = $query + $options;
                 }
-
                 $servers[$i] = [$params['host'], $params['port'], $params['weight']];
-
                 if ($hosts) {
                     $servers = array_merge($servers, $hosts);
                 }
             }
-
             // set client's options
             unset($options['persistent_id'], $options['username'], $options['password'], $options['weight'], $options['lazy']);
             $options = array_change_key_case($options, \CASE_UPPER);
-            $client->setOption(\Memcached::OPT_BINARY_PROTOCOL, true);
-            $client->setOption(\Memcached::OPT_NO_BLOCK, true);
-            $client->setOption(\Memcached::OPT_TCP_NODELAY, true);
+            $client->setOption(\Memcached::OPT_BINARY_PROTOCOL, \true);
+            $client->setOption(\Memcached::OPT_NO_BLOCK, \true);
+            $client->setOption(\Memcached::OPT_TCP_NODELAY, \true);
             if (!\array_key_exists('LIBKETAMA_COMPATIBLE', $options) && !\array_key_exists(\Memcached::OPT_LIBKETAMA_COMPATIBLE, $options)) {
-                $client->setOption(\Memcached::OPT_LIBKETAMA_COMPATIBLE, true);
+                $client->setOption(\Memcached::OPT_LIBKETAMA_COMPATIBLE, \true);
             }
             foreach ($options as $name => $value) {
                 if (\is_int($name)) {
                     continue;
                 }
                 if ('HASH' === $name || 'SERIALIZER' === $name || 'DISTRIBUTION' === $name) {
-                    $value = \constant('Memcached::'.$name.'_'.strtoupper($value));
+                    $value = \constant('Memcached::' . $name . '_' . strtoupper($value));
                 }
                 unset($options[$name]);
-
-                if (\defined('Memcached::OPT_'.$name)) {
-                    $options[\constant('Memcached::OPT_'.$name)] = $value;
+                if (\defined('Memcached::OPT_' . $name)) {
+                    $options[\constant('Memcached::OPT_' . $name)] = $value;
                 }
             }
             $client->setOptions($options + [\Memcached::OPT_SERIALIZER => \Memcached::SERIALIZER_PHP]);
-
             // set client's servers, taking care of persistent connections
             if (!$client->isPristine()) {
                 $oldServers = [];
                 foreach ($client->getServerList() as $server) {
                     $oldServers[] = [$server['host'], $server['port']];
                 }
-
                 $newServers = [];
                 foreach ($servers as $server) {
                     if (1 < \count($server)) {
@@ -211,7 +192,6 @@ class MemcachedAdapter extends AbstractAdapter
                     }
                     $newServers[] = $server;
                 }
-
                 if ($oldServers !== $newServers) {
                     $client->resetServerList();
                     $client->addServers($servers);
@@ -219,20 +199,17 @@ class MemcachedAdapter extends AbstractAdapter
             } else {
                 $client->addServers($servers);
             }
-
             if (null !== $username || null !== $password) {
                 if (!method_exists($client, 'setSaslAuthData')) {
                     trigger_error('Missing SASL support: the memcached extension must be compiled with --enable-memcached-sasl.');
                 }
                 $client->setSaslAuthData($username, $password);
             }
-
             return $client;
         } finally {
             restore_error_handler();
         }
     }
-
     /**
      * {@inheritdoc}
      */
@@ -241,19 +218,15 @@ class MemcachedAdapter extends AbstractAdapter
         if (!$values = $this->marshaller->marshall($values, $failed)) {
             return $failed;
         }
-
         if ($lifetime && $lifetime > 30 * 86400) {
             $lifetime += time();
         }
-
         $encodedValues = [];
         foreach ($values as $key => $value) {
             $encodedValues[self::encodeKey($key)] = $value;
         }
-
-        return $this->checkResultCode($this->getClient()->setMulti($encodedValues, $lifetime)) ? $failed : false;
+        return $this->checkResultCode($this->getClient()->setMulti($encodedValues, $lifetime)) ? $failed : \false;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -261,44 +234,37 @@ class MemcachedAdapter extends AbstractAdapter
     {
         try {
             $encodedIds = array_map([__CLASS__, 'encodeKey'], $ids);
-
             $encodedResult = $this->checkResultCode($this->getClient()->getMulti($encodedIds));
-
             $result = [];
             foreach ($encodedResult as $key => $value) {
                 $result[self::decodeKey($key)] = $this->marshaller->unmarshall($value);
             }
-
             return $result;
         } catch (\Error $e) {
             throw new \ErrorException($e->getMessage(), $e->getCode(), \E_ERROR, $e->getFile(), $e->getLine());
         }
     }
-
     /**
      * {@inheritdoc}
      */
     protected function doHave(string $id)
     {
-        return false !== $this->getClient()->get(self::encodeKey($id)) || $this->checkResultCode(\Memcached::RES_SUCCESS === $this->client->getResultCode());
+        return \false !== $this->getClient()->get(self::encodeKey($id)) || $this->checkResultCode(\Memcached::RES_SUCCESS === $this->client->getResultCode());
     }
-
     /**
      * {@inheritdoc}
      */
     protected function doDelete(array $ids)
     {
-        $ok = true;
+        $ok = \true;
         $encodedIds = array_map([__CLASS__, 'encodeKey'], $ids);
         foreach ($this->checkResultCode($this->getClient()->deleteMulti($encodedIds)) as $result) {
             if (\Memcached::RES_SUCCESS !== $result && \Memcached::RES_NOTFOUND !== $result) {
-                $ok = false;
+                $ok = \false;
             }
         }
-
         return $ok;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -306,24 +272,19 @@ class MemcachedAdapter extends AbstractAdapter
     {
         return '' === $namespace && $this->getClient()->flush();
     }
-
     private function checkResultCode($result)
     {
         $code = $this->client->getResultCode();
-
         if (\Memcached::RES_SUCCESS === $code || \Memcached::RES_NOTFOUND === $code) {
             return $result;
         }
-
-        throw new CacheException('MemcachedAdapter client error: '.strtolower($this->client->getResultMessage()));
+        throw new CacheException('MemcachedAdapter client error: ' . strtolower($this->client->getResultMessage()));
     }
-
     private function getClient(): \Memcached
     {
         if ($this->client) {
             return $this->client;
         }
-
         $opt = $this->lazyClient->getOption(\Memcached::OPT_SERIALIZER);
         if (\Memcached::SERIALIZER_PHP !== $opt && \Memcached::SERIALIZER_IGBINARY !== $opt) {
             throw new CacheException('MemcachedAdapter: "serializer" option must be "php" or "igbinary".');
@@ -331,15 +292,12 @@ class MemcachedAdapter extends AbstractAdapter
         if ('' !== $prefix = (string) $this->lazyClient->getOption(\Memcached::OPT_PREFIX_KEY)) {
             throw new CacheException(sprintf('MemcachedAdapter: "prefix_key" option must be empty when using proxified connections, "%s" given.', $prefix));
         }
-
         return $this->client = $this->lazyClient;
     }
-
     private static function encodeKey(string $key): string
     {
         return strtr($key, self::RESERVED_MEMCACHED, self::RESERVED_PSR6);
     }
-
     private static function decodeKey(string $key): string
     {
         return strtr($key, self::RESERVED_PSR6, self::RESERVED_MEMCACHED);

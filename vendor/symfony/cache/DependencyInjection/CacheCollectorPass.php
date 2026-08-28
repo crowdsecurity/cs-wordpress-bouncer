@@ -8,17 +8,15 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\DependencyInjection;
 
-namespace Symfony\Component\Cache\DependencyInjection;
-
-use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
-use Symfony\Component\Cache\Adapter\TraceableAdapter;
-use Symfony\Component\Cache\Adapter\TraceableTagAwareAdapter;
-use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Definition;
-use Symfony\Component\DependencyInjection\Reference;
-
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\TraceableAdapter;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\TraceableTagAwareAdapter;
+use CrowdSec\Vendor\Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use CrowdSec\Vendor\Symfony\Component\DependencyInjection\ContainerBuilder;
+use CrowdSec\Vendor\Symfony\Component\DependencyInjection\Definition;
+use CrowdSec\Vendor\Symfony\Component\DependencyInjection\Reference;
 /**
  * Inject a data collector to all the cache services to be able to get detailed statistics.
  *
@@ -29,18 +27,15 @@ class CacheCollectorPass implements CompilerPassInterface
     private $dataCollectorCacheId;
     private $cachePoolTag;
     private $cachePoolRecorderInnerSuffix;
-
     public function __construct(string $dataCollectorCacheId = 'data_collector.cache', string $cachePoolTag = 'cache.pool', string $cachePoolRecorderInnerSuffix = '.recorder_inner')
     {
         if (0 < \func_num_args()) {
             trigger_deprecation('symfony/cache', '5.3', 'Configuring "%s" is deprecated.', __CLASS__);
         }
-
         $this->dataCollectorCacheId = $dataCollectorCacheId;
         $this->cachePoolTag = $cachePoolTag;
         $this->cachePoolRecorderInnerSuffix = $cachePoolRecorderInnerSuffix;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -49,29 +44,24 @@ class CacheCollectorPass implements CompilerPassInterface
         if (!$container->hasDefinition($this->dataCollectorCacheId)) {
             return;
         }
-
         foreach ($container->findTaggedServiceIds($this->cachePoolTag) as $id => $attributes) {
             $poolName = $attributes[0]['name'] ?? $id;
-
             $this->addToCollector($id, $poolName, $container);
         }
     }
-
     private function addToCollector(string $id, string $name, ContainerBuilder $container)
     {
         $definition = $container->getDefinition($id);
         if ($definition->isAbstract()) {
             return;
         }
-
         $collectorDefinition = $container->getDefinition($this->dataCollectorCacheId);
         $recorder = new Definition(is_subclass_of($definition->getClass(), TagAwareAdapterInterface::class) ? TraceableTagAwareAdapter::class : TraceableAdapter::class);
         $recorder->setTags($definition->getTags());
         if (!$definition->isPublic() || !$definition->isPrivate()) {
             $recorder->setPublic($definition->isPublic());
         }
-        $recorder->setArguments([new Reference($innerId = $id.$this->cachePoolRecorderInnerSuffix)]);
-
+        $recorder->setArguments([new Reference($innerId = $id . $this->cachePoolRecorderInnerSuffix)]);
         foreach ($definition->getMethodCalls() as [$method, $args]) {
             if ('setCallbackWrapper' !== $method || !$args[0] instanceof Definition || !($args[0]->getArguments()[2] ?? null) instanceof Definition) {
                 continue;
@@ -80,15 +70,12 @@ class CacheCollectorPass implements CompilerPassInterface
                 $args[0]->getArguments()[2]->setFactory([new Reference($innerId), 'setCallbackWrapper']);
             }
         }
-
         $definition->setTags([]);
-        $definition->setPublic(false);
-
+        $definition->setPublic(\false);
         $container->setDefinition($innerId, $definition);
         $container->setDefinition($id, $recorder);
-
         // Tell the collector to add the new instance
         $collectorDefinition->addMethodCall('addInstance', [$name, new Reference($id)]);
-        $collectorDefinition->setPublic(false);
+        $collectorDefinition->setPublic(\false);
     }
 }

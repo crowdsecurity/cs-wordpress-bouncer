@@ -1,13 +1,11 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\LapiClient\Configuration\Metrics;
 
-namespace CrowdSec\LapiClient\Configuration\Metrics;
-
-use CrowdSec\Common\Configuration\AbstractConfiguration;
-use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
-use Symfony\Component\Config\Definition\Builder\TreeBuilder;
-
+use CrowdSec\Vendor\CrowdSec\Common\Configuration\AbstractConfiguration;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\TreeBuilder;
 /**
  * The LAPI client metrics meta configuration.
  *
@@ -21,11 +19,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 class Meta extends AbstractConfiguration
 {
     /** @var array<string> The list of each configuration tree key */
-    protected $keys = [
-        'window_size_seconds',
-        'utc_now_timestamp',
-    ];
-
+    protected $keys = ['window_size_seconds', 'utc_now_timestamp'];
     /**
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
@@ -35,12 +29,7 @@ class Meta extends AbstractConfiguration
         $treeBuilder = new TreeBuilder('metricsMetaConfig');
         /** @var ArrayNodeDefinition $rootNode */
         $rootNode = $treeBuilder->getRootNode();
-        $rootNode->children()
-            ->integerNode('window_size_seconds')->isRequired()->min(0)->end()
-            ->integerNode('utc_now_timestamp')->isRequired()->min(0)->end()
-        ->end()
-        ;
-
+        $rootNode->children()->integerNode('window_size_seconds')->isRequired()->min(0)->end()->integerNode('utc_now_timestamp')->isRequired()->min(0)->end()->end();
         return $treeBuilder;
     }
 }

@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace CrowdSec\Common\Client\Tests\Unit;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Client\Tests\Unit;
 
 /**
  * Test for response.
@@ -14,10 +13,8 @@ namespace CrowdSec\Common\Client\Tests\Unit;
  * @copyright Copyright (c) 2022+ CrowdSec
  * @license   MIT License
  */
-
-use CrowdSec\Common\Client\HttpMessage\Response;
-use PHPUnit\Framework\TestCase;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Response;
+use CrowdSec\Vendor\PHPUnit\Framework\TestCase;
 /**
  * @covers \CrowdSec\Common\Client\HttpMessage\Response::getJsonBody
  * @covers \CrowdSec\Common\Client\HttpMessage\Response::getStatusCode
@@ -29,29 +26,11 @@ final class ResponseTest extends TestCase
     public function testConstructor()
     {
         $response = new Response('{}', 200, ['test' => 'test']);
-
         $headers = $response->getHeaders();
         $jsonBody = $response->getJsonBody();
         $statusCode = $response->getStatusCode();
-
-        $this->assertEquals(
-            '{}',
-            $jsonBody,
-            'Response json body should be set'
-        );
-
-        $this->assertEquals(
-            200,
-            $statusCode,
-            'Response status code should be set'
-        );
-
-        $this->assertEquals(
-            [
-                'test' => 'test',
-            ],
-            $headers,
-            'Response headers should be set'
-        );
+        $this->assertEquals('{}', $jsonBody, 'Response json body should be set');
+        $this->assertEquals(200, $statusCode, 'Response status code should be set');
+        $this->assertEquals(['test' => 'test'], $headers, 'Response headers should be set');
     }
 }

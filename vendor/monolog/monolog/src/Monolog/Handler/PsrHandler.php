@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,13 +9,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Monolog\Handler;
 
-namespace Monolog\Handler;
-
-use Monolog\Logger;
-use Psr\Log\LoggerInterface;
-use Monolog\Formatter\FormatterInterface;
-
+use CrowdSec\Vendor\Monolog\Logger;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\Monolog\Formatter\FormatterInterface;
 /**
  * Proxies log messages to an existing PSR-3 compliant logger.
  *
@@ -32,41 +31,34 @@ class PsrHandler extends AbstractHandler implements FormattableHandlerInterface
      * @var LoggerInterface
      */
     protected $logger;
-
     /**
      * @var FormatterInterface|null
      */
     protected $formatter;
-
     /**
      * @param LoggerInterface $logger The underlying PSR-3 compliant logger to which messages will be proxied
      */
-    public function __construct(LoggerInterface $logger, $level = Logger::DEBUG, bool $bubble = true)
+    public function __construct(LoggerInterface $logger, $level = Logger::DEBUG, bool $bubble = \true)
     {
         parent::__construct($level, $bubble);
-
         $this->logger = $logger;
     }
-
     /**
      * {@inheritDoc}
      */
     public function handle(array $record): bool
     {
         if (!$this->isHandling($record)) {
-            return false;
+            return \false;
         }
-
         if ($this->formatter) {
             $formatted = $this->formatter->format($record);
             $this->logger->log(strtolower($record['level_name']), (string) $formatted, $record['context']);
         } else {
             $this->logger->log(strtolower($record['level_name']), $record['message'], $record['context']);
         }
-
-        return false === $this->bubble;
+        return \false === $this->bubble;
     }
-
     /**
      * Sets the formatter.
      *
@@ -75,10 +67,8 @@ class PsrHandler extends AbstractHandler implements FormattableHandlerInterface
     public function setFormatter(FormatterInterface $formatter): HandlerInterface
     {
         $this->formatter = $formatter;
-
         return $this;
     }
-
     /**
      * Gets the formatter.
      *
@@ -89,7 +79,6 @@ class PsrHandler extends AbstractHandler implements FormattableHandlerInterface
         if (!$this->formatter) {
             throw new \LogicException('No formatter has been set and this handler does not have a default formatter');
         }
-
         return $this->formatter;
     }
 }

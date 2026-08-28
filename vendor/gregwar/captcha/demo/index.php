@@ -5,11 +5,24 @@
     </html>
     <body>
         <h1>Captchas gallery</h1>
-        <?php for ($x=0; $x<8; $x++) { ?>
-            <?php for ($y=0; $y<5; $y++) { ?>
-                <img src="output.php?n=<?php echo 5*$x+$y; ?>" />
-            <?php } ?>
+        <?php 
+namespace CrowdSec\Vendor;
+
+for ($x = 0; $x < 8; $x++) {
+    ?>
+            <?php 
+    for ($y = 0; $y < 5; $y++) {
+        ?>
+                <img src="output.php?n=<?php 
+        echo 5 * $x + $y;
+        ?>" />
+            <?php 
+    }
+    ?>
             <br />
-        <?php } ?>
+        <?php 
+}
+?>
     </body>
 </body>
+<?php 

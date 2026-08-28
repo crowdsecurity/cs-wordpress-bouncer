@@ -1,25 +1,23 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage;
 
-namespace CrowdSec\RemediationEngine\CacheStorage;
-
-use CrowdSec\RemediationEngine\Constants;
-use CrowdSec\RemediationEngine\Decision;
-use IPLib\Address\Type;
-use IPLib\Factory;
-use IPLib\Range\RangeInterface;
-use IPLib\Range\Subnet;
-use Monolog\Handler\NullHandler;
-use Monolog\Logger;
-use Psr\Cache\CacheException;
-use Psr\Cache\CacheItemInterface;
-use Psr\Cache\InvalidArgumentException;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\Cache\Adapter\AdapterInterface;
-use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
-use Symfony\Component\Cache\PruneableInterface;
-
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Constants;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Decision;
+use CrowdSec\Vendor\IPLib\Address\Type;
+use CrowdSec\Vendor\IPLib\Factory;
+use CrowdSec\Vendor\IPLib\Range\RangeInterface;
+use CrowdSec\Vendor\IPLib\Range\Subnet;
+use CrowdSec\Vendor\Monolog\Handler\NullHandler;
+use CrowdSec\Vendor\Monolog\Logger;
+use CrowdSec\Vendor\Psr\Cache\CacheException;
+use CrowdSec\Vendor\Psr\Cache\CacheItemInterface;
+use CrowdSec\Vendor\Psr\Cache\InvalidArgumentException;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\AdapterInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\PruneableInterface;
 abstract class AbstractCache
 {
     /** @var string Internal name for cache config item */
@@ -86,7 +84,6 @@ abstract class AbstractCache
      * @var array
      */
     private $cacheKeys = [];
-
     public function __construct(array $configs, AdapterInterface $adapter, ?LoggerInterface $logger = null)
     {
         $this->configs = $configs;
@@ -96,13 +93,8 @@ abstract class AbstractCache
             $logger->pushHandler(new NullHandler());
         }
         $this->logger = $logger;
-        $this->logger->debug('Instantiate cache', [
-            'type' => 'CACHE_INIT',
-            'configs' => $configs,
-            'adapter' => \get_class($adapter),
-        ]);
+        $this->logger->debug('Instantiate cache', ['type' => 'CACHE_INIT', 'configs' => $configs, 'adapter' => \get_class($adapter)]);
     }
-
     public function cleanCachedValues(array $cachedValues): array
     {
         foreach ($cachedValues as $key => $cachedValue) {
@@ -112,25 +104,18 @@ abstract class AbstractCache
                 unset($cachedValues[$key]);
             }
         }
-
         // Re-index starting from 0
         return array_values($cachedValues);
     }
-
     /**
      * Deletes all items in the pool.
      */
     public function clear(): bool
     {
         $result = $this->adapter->clear();
-        $this->logger->info('Clearing cache', [
-            'type' => 'REM_CACHE_CLEAR',
-            'result' => $result,
-        ]);
-
+        $this->logger->info('Clearing cache', ['type' => 'REM_CACHE_CLEAR', 'result' => $result]);
         return $result;
     }
-
     /**
      * Persists any deferred cache items.
      */
@@ -138,12 +123,10 @@ abstract class AbstractCache
     {
         return $this->adapter->commit();
     }
-
     public function getAdapter(): AdapterInterface
     {
         return $this->adapter;
     }
-
     /**
      * Cache key convention.
      */
@@ -158,18 +141,15 @@ abstract class AbstractCache
              */
             $this->cacheKeys[$prefix][$value] = preg_replace('/[^A-Za-z0-9_.]/', self::SEP, $result);
         }
-
         return $this->cacheKeys[$prefix][$value];
     }
-
     /**
      * Retrieve a config value by name. Return null if no set.
      */
     public function getConfig(string $name)
     {
-        return (isset($this->configs[$name])) ? $this->configs[$name] : null;
+        return isset($this->configs[$name]) ? $this->configs[$name] : null;
     }
-
     /**
      * Retrieved prepared cached variables associated to an Ip
      * Set null if not already in cache.
@@ -186,10 +166,8 @@ abstract class AbstractCache
                 $variables[$name] = $cachedVariables[$name];
             }
         }
-
         return $variables;
     }
-
     /**
      * @throws InvalidArgumentException
      */
@@ -197,7 +175,6 @@ abstract class AbstractCache
     {
         return $this->adapter->getItem(base64_encode($cacheKey));
     }
-
     /**
      * Prune (delete) of all expired cache items.
      *
@@ -208,10 +185,8 @@ abstract class AbstractCache
         if ($this->adapter instanceof PruneableInterface) {
             return $this->adapter->prune();
         }
-
         throw new CacheStorageException('Cache Adapter ' . \get_class($this->adapter) . ' can not be pruned.');
     }
-
     /**
      * @throws CacheException
      * @throws CacheStorageException
@@ -229,16 +204,11 @@ abstract class AbstractCache
                 $result = $this->handleRangeScoped($decision, self::REMOVED, [$this, 'remove']);
                 break;
             default:
-                $this->logger->warning(self::NOT_IMPLEMENTED_SCOPE, [
-                    'type' => 'REM_CACHE_REMOVE_NON_IMPLEMENTED_SCOPE',
-                    'decision' => $decision->toArray(),
-                ]);
+                $this->logger->warning(self::NOT_IMPLEMENTED_SCOPE, ['type' => 'REM_CACHE_REMOVE_NON_IMPLEMENTED_SCOPE', 'decision' => $decision->toArray()]);
                 break;
         }
-
         return $result;
     }
-
     /**
      * @throws InvalidArgumentException
      */
@@ -250,10 +220,8 @@ abstract class AbstractCache
         if ($item->isHit()) {
             $cachedDecisions[self::STORED] = $item->get();
         }
-
         return $cachedDecisions;
     }
-
     /**
      * @SuppressWarnings(PHPMD.CyclomaticComplexity)
      *
@@ -290,16 +258,11 @@ abstract class AbstractCache
                 }
                 break;
             default:
-                $this->logger->warning(self::NOT_IMPLEMENTED_SCOPE, [
-                    'type' => 'REM_CACHE_RETRIEVE_FOR_IP_NON_IMPLEMENTED_SCOPE',
-                    'scope' => $scope,
-                ]);
+                $this->logger->warning(self::NOT_IMPLEMENTED_SCOPE, ['type' => 'REM_CACHE_RETRIEVE_FOR_IP_NON_IMPLEMENTED_SCOPE', 'scope' => $scope]);
                 break;
         }
-
         return $cachedDecisions;
     }
-
     /**
      * Store variables in cache for some IP.
      *
@@ -318,7 +281,6 @@ abstract class AbstractCache
         }
         $this->saveItemWithDuration($cacheKey, $cachedVariables, $duration, $tags);
     }
-
     /**
      * @throws CacheException
      * @throws CacheStorageException
@@ -336,15 +298,10 @@ abstract class AbstractCache
                 $result = $this->handleRangeScoped($decision, self::STORED, [$this, 'store']);
                 break;
             default:
-                $this->logger->warning(self::NOT_IMPLEMENTED_SCOPE, [
-                    'type' => 'REM_CACHE_STORE_NON_IMPLEMENTED_SCOPE',
-                    'decision' => $decision->toArray(),
-                ]);
+                $this->logger->warning(self::NOT_IMPLEMENTED_SCOPE, ['type' => 'REM_CACHE_STORE_NON_IMPLEMENTED_SCOPE', 'decision' => $decision->toArray()]);
         }
-
         return $result;
     }
-
     /**
      * Unset variables in cache for some IP.
      *
@@ -363,63 +320,46 @@ abstract class AbstractCache
         }
         $this->saveItemWithDuration($cacheKey, $cachedVariables, $duration, $tags);
     }
-
     /**
      * Create or update an item; Only passed content is updated.
      * With this method, we can only add or update keys to the content, not remove them.
      *
      * @throws InvalidArgumentException|CacheException
      */
-    public function upsertItem(
-        string $cacheKey,
-        array $content,
-        int $duration = 0,
-        array $tags = []
-    ): bool {
+    public function upsertItem(string $cacheKey, array $content, int $duration = 0, array $tags = []): bool
+    {
         $cacheItem = $this->getItem($cacheKey);
         $itemContent = $cacheItem->isHit() ? $cacheItem->get() : [];
         $content = array_replace_recursive($itemContent, $content);
         $cacheItem->set($content);
         if ($duration > 0) {
-            $cacheItem->expiresAt(new \DateTime("+$duration seconds"));
+            $cacheItem->expiresAt(new \DateTime("+{$duration} seconds"));
         }
         if ($tags && $this->adapter instanceof TagAwareAdapterInterface) {
             $cacheItem->tag($tags);
         }
-
         return $this->adapter->save($cacheItem);
     }
-
     protected function saveDeferred(CacheItemInterface $item): bool
     {
         return $this->adapter->saveDeferred($item);
     }
-
     /**
      * Format decision to use a minimal amount of data (less cache data consumption).
      */
     private function format(Decision $decision, ?int $bucketInt = null): array
     {
         $mainValue = null !== $bucketInt ? $decision->getValue() : $decision->getType();
-
-        return [
-            self::INDEX_MAIN => $mainValue,
-            self::INDEX_EXP => $decision->getExpiresAt(),
-            self::INDEX_ID => $decision->getIdentifier(),
-            self::INDEX_ORIGIN => $decision->getOrigin(),
-        ];
+        return [self::INDEX_MAIN => $mainValue, self::INDEX_EXP => $decision->getExpiresAt(), self::INDEX_ID => $decision->getIdentifier(), self::INDEX_ORIGIN => $decision->getOrigin()];
     }
-
     /**
      * Check if some identifier is already cached.
      */
     private function getCachedIndex(string $identifier, array $cachedValues): ?int
     {
-        $result = array_search($identifier, array_column($cachedValues, self::INDEX_ID), true);
-
-        return false === $result ? null : $result;
+        $result = array_search($identifier, array_column($cachedValues, self::INDEX_ID), \true);
+        return \false === $result ? null : $result;
     }
-
     /**
      * Retrieve raw cache item for some IP and cache scope.
      *
@@ -434,39 +374,33 @@ abstract class AbstractCache
         if ($this->adapter->hasItem(base64_encode($cacheKey))) {
             $cachedVariables = $this->adapter->getItem(base64_encode($cacheKey))->get();
         }
-
         return $cachedVariables;
     }
-
     private function getMaxExpiration(array $itemsToCache): int
     {
         $exps = array_column($itemsToCache, self::INDEX_EXP);
-
         return $exps ? max($exps) : 0;
     }
-
     /**
      * @throws CacheStorageException
      */
     private function getRangeIntForIp(string $ip): int
     {
         $ipInt = ip2long($ip);
-        if (false === $ipInt) {
+        if (\false === $ipInt) {
             // @codeCoverageIgnoreStart
-            throw new CacheStorageException("$ip is not a valid IpV4 address");
+            throw new CacheStorageException("{$ip} is not a valid IpV4 address");
             // @codeCoverageIgnoreEnd
         }
         try {
             $result = intdiv($ipInt, self::IPV4_BUCKET_SIZE);
             // @codeCoverageIgnoreStart
-        } catch (\ArithmeticError | \DivisionByZeroError $e) {
+        } catch (\ArithmeticError|\DivisionByZeroError $e) {
             throw new CacheStorageException('Something went wrong during integer division: ' . $e->getMessage());
             // @codeCoverageIgnoreEnd
         }
-
         return $result;
     }
-
     /**
      * @return array|string[]
      */
@@ -474,7 +408,6 @@ abstract class AbstractCache
     {
         return null !== $bucketInt ? [self::RANGE_BUCKET_TAG] : [self::CACHE_TAG_REM, $decision->getScope()];
     }
-
     /**
      * @throws CacheStorageException
      */
@@ -486,16 +419,13 @@ abstract class AbstractCache
         }
         $startAddress = $range->getStartAddress();
         $endAddress = $range->getEndAddress();
-
         $startInt = $this->getRangeIntForIp($startAddress->toString());
         $endInt = $this->getRangeIntForIp($endAddress->toString());
         for ($i = $startInt; $i <= $endInt; ++$i) {
             call_user_func_array($method, [$decision, $i]);
         }
-
         return call_user_func_array($method, [$decision]);
     }
-
     /**
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
@@ -504,26 +434,16 @@ abstract class AbstractCache
         $rangeString = $decision->getValue();
         $range = Subnet::parseString($rangeString);
         if (null === $range) {
-            $this->logger->error('Range is not valid', [
-                'type' => 'REM_CACHE_INVALID_RANGE',
-                'decision' => $decision->toArray(),
-            ]);
-
+            $this->logger->error('Range is not valid', ['type' => 'REM_CACHE_INVALID_RANGE', 'decision' => $decision->toArray()]);
             return null;
         }
         $addressType = $range->getAddressType();
         if (Type::T_IPv6 === $addressType) {
-            $this->logger->warning('Range for IPV6 is not implemented yet', [
-                'type' => 'REM_CACHE_IPV6_RANGE_NOT_IMPLEMENTED',
-                'decision' => $decision->toArray(),
-            ]);
-
+            $this->logger->warning('Range for IPV6 is not implemented yet', ['type' => 'REM_CACHE_IPV6_RANGE_NOT_IMPLEMENTED', 'decision' => $decision->toArray()]);
             return null;
         }
-
         return $range;
     }
-
     /**
      * @throws InvalidArgumentException
      * @throws CacheException
@@ -531,10 +451,8 @@ abstract class AbstractCache
     private function remove(Decision $decision, ?int $bucketInt = null): array
     {
         $result = [self::DONE => 0, self::DEFER => 0, self::REMOVED => []];
-        $cacheKey = null !== $bucketInt ? $this->getCacheKey(self::IPV4_BUCKET_KEY, (string) $bucketInt) :
-            $this->getCacheKey($decision->getScope(), $decision->getValue());
+        $cacheKey = null !== $bucketInt ? $this->getCacheKey(self::IPV4_BUCKET_KEY, (string) $bucketInt) : $this->getCacheKey($decision->getScope(), $decision->getValue());
         $item = $this->getItem($cacheKey);
-
         if ($item->isHit()) {
             $cachedValues = $item->get();
             $indexToRemove = $this->getCachedIndex($decision->getIdentifier(), $cachedValues);
@@ -548,7 +466,6 @@ abstract class AbstractCache
             if (!$cachedValues) {
                 $result[self::DONE] = (int) $this->adapter->deleteItem(base64_encode($cacheKey));
                 $result[self::REMOVED] = $removed;
-
                 return $result;
             }
             $tags = $this->getTags($decision, $bucketInt);
@@ -556,23 +473,16 @@ abstract class AbstractCache
             $result[self::DEFER] = 1;
             $result[self::REMOVED] = $removed;
             if (!$this->saveDeferred($item)) {
-                $this->logger->error('Saving a deferred item failed', [
-                    'type' => 'REM_CACHE_STORE_DEFERRED_FAILED_FOR_REMOVE_DECISION',
-                    'decision' => $decision->toArray(),
-                    'bucket_int' => $bucketInt,
-                ]);
+                $this->logger->error('Saving a deferred item failed', ['type' => 'REM_CACHE_STORE_DEFERRED_FAILED_FOR_REMOVE_DECISION', 'decision' => $decision->toArray(), 'bucket_int' => $bucketInt]);
                 $result[self::DEFER] = 0;
                 $result[self::REMOVED] = [];
             }
         }
-
         return $result;
     }
-
     /**
      * @noinspection PhpSameParameterValueInspection
      */
-
     /**
      * Save item; Override content if already exists.
      *
@@ -580,26 +490,19 @@ abstract class AbstractCache
      * @throws InvalidArgumentException
      * @throws \Symfony\Component\Cache\Exception\InvalidArgumentException
      */
-    private function saveItemWithDuration(
-        string $cacheKey,
-        array $content,
-        int $duration,
-        array $tags = []
-    ): bool {
+    private function saveItemWithDuration(string $cacheKey, array $content, int $duration, array $tags = []): bool
+    {
         $item = $this->getItem($cacheKey);
         $item->set($content);
-        $item->expiresAt(new \DateTime("+$duration seconds"));
+        $item->expiresAt(new \DateTime("+{$duration} seconds"));
         if ($tags && $this->adapter instanceof TagAwareAdapterInterface) {
             $item->tag($tags);
         }
-
         return $this->adapter->save($item);
     }
-
     /**
      * @noinspection PhpSameParameterValueInspection
      */
-
     /**
      * @throws InvalidArgumentException
      * @throws CacheException
@@ -607,8 +510,7 @@ abstract class AbstractCache
      */
     private function store(Decision $decision, ?int $bucketInt = null): array
     {
-        $cacheKey = null !== $bucketInt ? $this->getCacheKey(self::IPV4_BUCKET_KEY, (string) $bucketInt) :
-            $this->getCacheKey($decision->getScope(), $decision->getValue());
+        $cacheKey = null !== $bucketInt ? $this->getCacheKey(self::IPV4_BUCKET_KEY, (string) $bucketInt) : $this->getCacheKey($decision->getScope(), $decision->getValue());
         $item = $this->getItem($cacheKey);
         $cachedValues = $item->isHit() ? $item->get() : [];
         $indexToStore = $this->getCachedIndex($decision->getIdentifier(), $cachedValues);
@@ -617,43 +519,31 @@ abstract class AbstractCache
             return [self::DONE => 0, self::DEFER => 0, self::STORED => []];
         }
         $cachedValues = $this->cleanCachedValues($cachedValues);
-
         // Merge current value with cached values (if any).
         $currentValue = $this->format($decision, $bucketInt);
         $decisionsToCache = array_merge($cachedValues, [$currentValue]);
         // Rebuild cache item
         $item = $this->updateDecisionItem($item, $decisionsToCache, $this->getTags($decision, $bucketInt));
-
         $result = [self::DONE => 0, self::DEFER => 1, self::STORED => $currentValue];
         if (!$this->saveDeferred($item)) {
-            $this->logger->error('Saving a deferred item failed', [
-                'type' => 'REM_CACHE_STORE_DEFERRED_FAILED',
-                'decision' => $decision->toArray(),
-                'bucket_int' => $bucketInt,
-            ]);
+            $this->logger->error('Saving a deferred item failed', ['type' => 'REM_CACHE_STORE_DEFERRED_FAILED', 'decision' => $decision->toArray(), 'bucket_int' => $bucketInt]);
             $result[self::DEFER] = 0;
             $result[self::STORED] = [];
         }
-
         return $result;
     }
-
     /**
      * @throws InvalidArgumentException
      * @throws \Exception|CacheException
      */
-    private function updateDecisionItem(
-        CacheItemInterface $item,
-        array $valuesToCache,
-        array $tags = []
-    ): CacheItemInterface {
+    private function updateDecisionItem(CacheItemInterface $item, array $valuesToCache, array $tags = []): CacheItemInterface
+    {
         $maxExpiration = $this->getMaxExpiration($valuesToCache);
         $item->set($valuesToCache);
         $item->expiresAt(new \DateTime('@' . $maxExpiration));
         if ($tags && $this->adapter instanceof TagAwareAdapterInterface) {
             $item->tag($tags);
         }
-
         return $item;
     }
 }

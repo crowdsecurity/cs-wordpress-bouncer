@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\CapiClient\Client\CapiHandler;
 
-namespace CrowdSec\CapiClient\Client\CapiHandler;
-
-use CrowdSec\Common\Client\RequestHandler\RequestHandlerInterface;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler\RequestHandlerInterface;
 /**
  * List handler interface to get CAPI linked decisions (blocklists).
  *

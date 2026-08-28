@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder;
 
-namespace Symfony\Component\Config\Definition\Builder;
-
-use Symfony\Component\Config\Definition\NodeInterface;
-
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\NodeInterface;
 /**
  * This is the entry class for building a config tree.
  *
@@ -22,13 +20,11 @@ class TreeBuilder implements NodeParentInterface
 {
     protected $tree;
     protected $root;
-
     public function __construct(string $name, string $type = 'array', ?NodeBuilder $builder = null)
     {
         $builder = $builder ?? new NodeBuilder();
         $this->root = $builder->node($name, $type)->setParent($this);
     }
-
     /**
      * @return NodeDefinition|ArrayNodeDefinition The root node (as an ArrayNodeDefinition when the type is 'array')
      */
@@ -36,7 +32,6 @@ class TreeBuilder implements NodeParentInterface
     {
         return $this->root;
     }
-
     /**
      * Builds the tree.
      *
@@ -49,15 +44,12 @@ class TreeBuilder implements NodeParentInterface
         if (null !== $this->tree) {
             return $this->tree;
         }
-
-        return $this->tree = $this->root->getNode(true);
+        return $this->tree = $this->root->getNode(\true);
     }
-
     public function setPathSeparator(string $separator)
     {
         // unset last built as changing path separator changes all nodes
         $this->tree = null;
-
         $this->root->setPathSeparator($separator);
     }
 }

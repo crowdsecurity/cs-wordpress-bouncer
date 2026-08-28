@@ -8,12 +8,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Filesystem;
 
-namespace Symfony\Component\Filesystem;
-
-use Symfony\Component\Filesystem\Exception\InvalidArgumentException;
-use Symfony\Component\Filesystem\Exception\RuntimeException;
-
+use CrowdSec\Vendor\Symfony\Component\Filesystem\Exception\InvalidArgumentException;
+use CrowdSec\Vendor\Symfony\Component\Filesystem\Exception\RuntimeException;
 /**
  * Contains utility methods for handling path strings.
  *
@@ -31,24 +29,20 @@ final class Path
      * The number of buffer entries that triggers a cleanup operation.
      */
     private const CLEANUP_THRESHOLD = 1250;
-
     /**
      * The buffer size after the cleanup operation.
      */
     private const CLEANUP_SIZE = 1000;
-
     /**
      * Buffers input/output of {@link canonicalize()}.
      *
      * @var array<string, string>
      */
     private static $buffer = [];
-
     /**
      * @var int
      */
     private static $bufferSize = 0;
-
     /**
      * Canonicalizes the given path.
      *
@@ -71,38 +65,29 @@ final class Path
         if ('' === $path) {
             return '';
         }
-
         // This method is called by many other methods in this class. Buffer
         // the canonicalized paths to make up for the severe performance
         // decrease.
         if (isset(self::$buffer[$path])) {
             return self::$buffer[$path];
         }
-
         // Replace "~" with user's home directory.
         if ('~' === $path[0]) {
-            $path = self::getHomeDirectory().substr($path, 1);
+            $path = self::getHomeDirectory() . substr($path, 1);
         }
-
         $path = self::normalize($path);
-
         [$root, $pathWithoutRoot] = self::split($path);
-
         $canonicalParts = self::findCanonicalParts($root, $pathWithoutRoot);
-
         // Add the root directory again
-        self::$buffer[$path] = $canonicalPath = $root.implode('/', $canonicalParts);
+        self::$buffer[$path] = $canonicalPath = $root . implode('/', $canonicalParts);
         ++self::$bufferSize;
-
         // Clean up regularly to prevent memory leaks
         if (self::$bufferSize > self::CLEANUP_THRESHOLD) {
-            self::$buffer = \array_slice(self::$buffer, -self::CLEANUP_SIZE, null, true);
+            self::$buffer = \array_slice(self::$buffer, -self::CLEANUP_SIZE, null, \true);
             self::$bufferSize = self::CLEANUP_SIZE;
         }
-
         return $canonicalPath;
     }
-
     /**
      * Normalizes the given path.
      *
@@ -118,7 +103,6 @@ final class Path
     {
         return str_replace('\\', '/', $path);
     }
-
     /**
      * Returns the directory part of the path.
      *
@@ -147,34 +131,27 @@ final class Path
         if ('' === $path) {
             return '';
         }
-
         $path = self::canonicalize($path);
-
         // Maintain scheme
-        if (false !== $schemeSeparatorPosition = strpos($path, '://')) {
+        if (\false !== $schemeSeparatorPosition = strpos($path, '://')) {
             $scheme = substr($path, 0, $schemeSeparatorPosition + 3);
             $path = substr($path, $schemeSeparatorPosition + 3);
         } else {
             $scheme = '';
         }
-
-        if (false === $dirSeparatorPosition = strrpos($path, '/')) {
+        if (\false === $dirSeparatorPosition = strrpos($path, '/')) {
             return '';
         }
-
         // Directory equals root directory "/"
         if (0 === $dirSeparatorPosition) {
-            return $scheme.'/';
+            return $scheme . '/';
         }
-
         // Directory equals Windows root "C:/"
         if (2 === $dirSeparatorPosition && ctype_alpha($path[0]) && ':' === $path[1]) {
-            return $scheme.substr($path, 0, 3);
+            return $scheme . substr($path, 0, 3);
         }
-
-        return $scheme.substr($path, 0, $dirSeparatorPosition);
+        return $scheme . substr($path, 0, $dirSeparatorPosition);
     }
-
     /**
      * Returns canonical path of the user's home directory.
      *
@@ -195,15 +172,12 @@ final class Path
         if (getenv('HOME')) {
             return self::canonicalize(getenv('HOME'));
         }
-
         // For >= Windows8 support
         if (getenv('HOMEDRIVE') && getenv('HOMEPATH')) {
-            return self::canonicalize(getenv('HOMEDRIVE').getenv('HOMEPATH'));
+            return self::canonicalize(getenv('HOMEDRIVE') . getenv('HOMEPATH'));
         }
-
         throw new RuntimeException("Cannot find the home directory path: Your environment or operating system isn't supported.");
     }
-
     /**
      * Returns the root directory of a path.
      *
@@ -217,40 +191,32 @@ final class Path
         if ('' === $path) {
             return '';
         }
-
         // Maintain scheme
-        if (false !== $schemeSeparatorPosition = strpos($path, '://')) {
+        if (\false !== $schemeSeparatorPosition = strpos($path, '://')) {
             $scheme = substr($path, 0, $schemeSeparatorPosition + 3);
             $path = substr($path, $schemeSeparatorPosition + 3);
         } else {
             $scheme = '';
         }
-
         $firstCharacter = $path[0];
-
         // UNIX root "/" or "\" (Windows style)
         if ('/' === $firstCharacter || '\\' === $firstCharacter) {
-            return $scheme.'/';
+            return $scheme . '/';
         }
-
         $length = \strlen($path);
-
         // Windows root
         if ($length > 1 && ':' === $path[1] && ctype_alpha($firstCharacter)) {
             // Special case: "C:"
             if (2 === $length) {
-                return $scheme.$path.'/';
+                return $scheme . $path . '/';
             }
-
             // Normal case: "C:/ or "C:\"
             if ('/' === $path[2] || '\\' === $path[2]) {
-                return $scheme.$firstCharacter.$path[1].'/';
+                return $scheme . $firstCharacter . $path[1] . '/';
             }
         }
-
         return '';
     }
-
     /**
      * Returns the file name without the extension from a file path.
      *
@@ -262,35 +228,28 @@ final class Path
         if ('' === $path) {
             return '';
         }
-
         if (null !== $extension) {
             // remove extension and trailing dot
             return rtrim(basename($path, $extension), '.');
         }
-
         return pathinfo($path, \PATHINFO_FILENAME);
     }
-
     /**
      * Returns the extension from a file path (without leading dot).
      *
      * @param bool $forceLowerCase forces the extension to be lower-case
      */
-    public static function getExtension(string $path, bool $forceLowerCase = false): string
+    public static function getExtension(string $path, bool $forceLowerCase = \false): string
     {
         if ('' === $path) {
             return '';
         }
-
         $extension = pathinfo($path, \PATHINFO_EXTENSION);
-
         if ($forceLowerCase) {
             $extension = self::toLower($extension);
         }
-
         return $extension;
     }
-
     /**
      * Returns whether the path has an (or the specified) extension.
      *
@@ -302,35 +261,28 @@ final class Path
      *                                         without leading dot)
      * @param bool                 $ignoreCase whether to ignore case-sensitivity
      */
-    public static function hasExtension(string $path, $extensions = null, bool $ignoreCase = false): bool
+    public static function hasExtension(string $path, $extensions = null, bool $ignoreCase = \false): bool
     {
         if ('' === $path) {
-            return false;
+            return \false;
         }
-
         $actualExtension = self::getExtension($path, $ignoreCase);
-
         // Only check if path has any extension
         if ([] === $extensions || null === $extensions) {
             return '' !== $actualExtension;
         }
-
         if (\is_string($extensions)) {
             $extensions = [$extensions];
         }
-
         foreach ($extensions as $key => $extension) {
             if ($ignoreCase) {
                 $extension = self::toLower($extension);
             }
-
             // remove leading '.' in extensions array
             $extensions[$key] = ltrim($extension, '.');
         }
-
-        return \in_array($actualExtension, $extensions, true);
+        return \in_array($actualExtension, $extensions, \true);
     }
-
     /**
      * Changes the extension of a path string.
      *
@@ -344,62 +296,49 @@ final class Path
         if ('' === $path) {
             return '';
         }
-
         $actualExtension = self::getExtension($path);
         $extension = ltrim($extension, '.');
-
         // No extension for paths
         if ('/' === substr($path, -1)) {
             return $path;
         }
-
         // No actual extension in path
         if (empty($actualExtension)) {
-            return $path.('.' === substr($path, -1) ? '' : '.').$extension;
+            return $path . ('.' === substr($path, -1) ? '' : '.') . $extension;
         }
-
-        return substr($path, 0, -\strlen($actualExtension)).$extension;
+        return substr($path, 0, -\strlen($actualExtension)) . $extension;
     }
-
     public static function isAbsolute(string $path): bool
     {
         if ('' === $path) {
-            return false;
+            return \false;
         }
-
         // Strip scheme
-        if (false !== ($schemeSeparatorPosition = strpos($path, '://')) && 1 !== $schemeSeparatorPosition) {
+        if (\false !== ($schemeSeparatorPosition = strpos($path, '://')) && 1 !== $schemeSeparatorPosition) {
             $path = substr($path, $schemeSeparatorPosition + 3);
         }
-
         $firstCharacter = $path[0];
-
         // UNIX root "/" or "\" (Windows style)
         if ('/' === $firstCharacter || '\\' === $firstCharacter) {
-            return true;
+            return \true;
         }
-
         // Windows root
         if (\strlen($path) > 1 && ctype_alpha($firstCharacter) && ':' === $path[1]) {
             // Special case: "C:"
             if (2 === \strlen($path)) {
-                return true;
+                return \true;
             }
-
             // Normal case: "C:/ or "C:\"
             if ('/' === $path[2] || '\\' === $path[2]) {
-                return true;
+                return \true;
             }
         }
-
-        return false;
+        return \false;
     }
-
     public static function isRelative(string $path): bool
     {
         return !self::isAbsolute($path);
     }
-
     /**
      * Turns a relative path into an absolute path in canonical form.
      *
@@ -442,25 +381,20 @@ final class Path
         if ('' === $basePath) {
             throw new InvalidArgumentException(sprintf('The base path must be a non-empty string. Got: "%s".', $basePath));
         }
-
         if (!self::isAbsolute($basePath)) {
             throw new InvalidArgumentException(sprintf('The base path "%s" is not an absolute path.', $basePath));
         }
-
         if (self::isAbsolute($path)) {
             return self::canonicalize($path);
         }
-
-        if (false !== $schemeSeparatorPosition = strpos($basePath, '://')) {
+        if (\false !== $schemeSeparatorPosition = strpos($basePath, '://')) {
             $scheme = substr($basePath, 0, $schemeSeparatorPosition + 3);
             $basePath = substr($basePath, $schemeSeparatorPosition + 3);
         } else {
             $scheme = '';
         }
-
-        return $scheme.self::canonicalize(rtrim($basePath, '/\\').'/'.$path);
+        return $scheme . self::canonicalize(rtrim($basePath, '/\\') . '/' . $path);
     }
-
     /**
      * Turns a path into a relative path.
      *
@@ -515,10 +449,8 @@ final class Path
     {
         $path = self::canonicalize($path);
         $basePath = self::canonicalize($basePath);
-
         [$root, $relativePath] = self::split($path);
         [$baseRoot, $relativeBasePath] = self::split($basePath);
-
         // If the base path is given as absolute path and the path is already
         // relative, consider it to be relative to the given absolute path
         // already
@@ -527,56 +459,44 @@ final class Path
             if ('' === $relativeBasePath) {
                 $relativePath = ltrim($relativePath, './\\');
             }
-
             return $relativePath;
         }
-
         // If the passed path is absolute, but the base path is not, we
         // cannot generate a relative path
         if ('' !== $root && '' === $baseRoot) {
             throw new InvalidArgumentException(sprintf('The absolute path "%s" cannot be made relative to the relative path "%s". You should provide an absolute base path instead.', $path, $basePath));
         }
-
         // Fail if the roots of the two paths are different
         if ($baseRoot && $root !== $baseRoot) {
             throw new InvalidArgumentException(sprintf('The path "%s" cannot be made relative to "%s", because they have different roots ("%s" and "%s").', $path, $basePath, $root, $baseRoot));
         }
-
         if ('' === $relativeBasePath) {
             return $relativePath;
         }
-
         // Build a "../../" prefix with as many "../" parts as necessary
         $parts = explode('/', $relativePath);
         $baseParts = explode('/', $relativeBasePath);
         $dotDotPrefix = '';
-
         // Once we found a non-matching part in the prefix, we need to add
         // "../" parts for all remaining parts
-        $match = true;
-
+        $match = \true;
         foreach ($baseParts as $index => $basePart) {
             if ($match && isset($parts[$index]) && $basePart === $parts[$index]) {
                 unset($parts[$index]);
-
                 continue;
             }
-
-            $match = false;
+            $match = \false;
             $dotDotPrefix .= '../';
         }
-
-        return rtrim($dotDotPrefix.implode('/', $parts), '/');
+        return rtrim($dotDotPrefix . implode('/', $parts), '/');
     }
-
     /**
      * Returns whether the given path is on the local filesystem.
      */
     public static function isLocal(string $path): bool
     {
-        return '' !== $path && false === strpos($path, '://');
+        return '' !== $path && \false === strpos($path, '://');
     }
-
     /**
      * Returns the longest common base path in canonical form of a set of paths or
      * `null` if the paths are on different Windows partitions.
@@ -616,77 +536,62 @@ final class Path
     public static function getLongestCommonBasePath(string ...$paths): ?string
     {
         [$bpRoot, $basePath] = self::split(self::canonicalize(reset($paths)));
-
         for (next($paths); null !== key($paths) && '' !== $basePath; next($paths)) {
             [$root, $path] = self::split(self::canonicalize(current($paths)));
-
             // If we deal with different roots (e.g. C:/ vs. D:/), it's time
             // to quit
             if ($root !== $bpRoot) {
                 return null;
             }
-
             // Make the base path shorter until it fits into path
-            while (true) {
+            while (\true) {
                 if ('.' === $basePath) {
                     // No more base paths
                     $basePath = '';
-
                     // next path
                     continue 2;
                 }
-
                 // Prevent false positives for common prefixes
                 // see isBasePath()
-                if (0 === strpos($path.'/', $basePath.'/')) {
+                if (0 === strpos($path . '/', $basePath . '/')) {
                     // next path
                     continue 2;
                 }
-
                 $basePath = \dirname($basePath);
             }
         }
-
-        return $bpRoot.$basePath;
+        return $bpRoot . $basePath;
     }
-
     /**
      * Joins two or more path strings into a canonical path.
      */
     public static function join(string ...$paths): string
     {
         $finalPath = null;
-        $wasScheme = false;
-
+        $wasScheme = \false;
         foreach ($paths as $path) {
             if ('' === $path) {
                 continue;
             }
-
             if (null === $finalPath) {
                 // For first part we keep slashes, like '/top', 'C:\' or 'phar://'
                 $finalPath = $path;
-                $wasScheme = (false !== strpos($path, '://'));
+                $wasScheme = \false !== strpos($path, '://');
                 continue;
             }
-
             // Only add slash if previous part didn't end with '/' or '\'
             if (!\in_array(substr($finalPath, -1), ['/', '\\'])) {
                 $finalPath .= '/';
             }
-
             // If first part included a scheme like 'phar://' we allow \current part to start with '/', otherwise trim
             $finalPath .= $wasScheme ? $path : ltrim($path, '/');
-            $wasScheme = false;
+            $wasScheme = \false;
         }
-
         if (null === $finalPath) {
             return '';
         }
-
         return self::canonicalize($finalPath);
     }
-
     /**
      * Returns whether a path is a base path of another path.
      *
@@ -711,47 +616,38 @@ final class Path
     {
         $basePath = self::canonicalize($basePath);
         $ofPath = self::canonicalize($ofPath);
-
         // Append slashes to prevent false positives when two paths have
         // a common prefix, for example /base/foo and /base/foobar.
         // Don't append a slash for the root "/", because then that root
         // won't be discovered as common prefix ("//" is not a prefix of
         // "/foobar/").
-        return 0 === strpos($ofPath.'/', rtrim($basePath, '/').'/');
+        return 0 === strpos($ofPath . '/', rtrim($basePath, '/') . '/');
     }
-
     /**
      * @return string[]
      */
     private static function findCanonicalParts(string $root, string $pathWithoutRoot): array
     {
         $parts = explode('/', $pathWithoutRoot);
-
         $canonicalParts = [];
-
         // Collapse "." and "..", if possible
         foreach ($parts as $part) {
             if ('.' === $part || '' === $part) {
                 continue;
             }
-
             // Collapse ".." with the previous part, if one exists
             // Don't collapse ".." if the previous part is also ".."
             if ('..' === $part && \count($canonicalParts) > 0 && '..' !== $canonicalParts[\count($canonicalParts) - 1]) {
                 array_pop($canonicalParts);
-
                 continue;
             }
-
             // Only add ".." prefixes for relative paths
             if ('..' !== $part || '' === $root) {
                 $canonicalParts[] = $part;
             }
         }
-
         return $canonicalParts;
     }
-
     /**
      * Splits a canonical path into its root directory and the remainder.
      *
@@ -774,17 +670,14 @@ final class Path
         if ('' === $path) {
             return ['', ''];
         }
-
         // Remember scheme as part of the root, if any
-        if (false !== $schemeSeparatorPosition = strpos($path, '://')) {
+        if (\false !== $schemeSeparatorPosition = strpos($path, '://')) {
             $root = substr($path, 0, $schemeSeparatorPosition + 3);
             $path = substr($path, $schemeSeparatorPosition + 3);
         } else {
             $root = '';
         }
-
         $length = \strlen($path);
-
         // Remove and remember root directory
         if (0 === strpos($path, '/')) {
             $root .= '/';
@@ -792,7 +685,7 @@ final class Path
         } elseif ($length > 1 && ctype_alpha($path[0]) && ':' === $path[1]) {
             if (2 === $length) {
                 // Windows special case: "C:"
-                $root .= $path.'/';
+                $root .= $path . '/';
                 $path = '';
             } elseif ('/' === $path[2]) {
                 // Windows normal case: "C:/"..
@@ -800,19 +693,15 @@ final class Path
                 $path = $length > 3 ? substr($path, 3) : '';
             }
         }
-
         return [$root, $path];
     }
-
     private static function toLower(string $string): string
     {
-        if (false !== $encoding = mb_detect_encoding($string, null, true)) {
+        if (\false !== $encoding = mb_detect_encoding($string, null, \true)) {
             return mb_strtolower($string, $encoding);
         }
-
         return strtolower($string);
     }
-
     private function __construct()
     {
     }

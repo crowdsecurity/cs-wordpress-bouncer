@@ -1,13 +1,12 @@
 <?php
 
-namespace IPLib\Range;
+namespace CrowdSec\Vendor\IPLib\Range;
 
-use IPLib\Address\AddressInterface;
-use IPLib\Address\IPv4;
-use IPLib\Address\Type as AddressType;
-use IPLib\Factory;
-use IPLib\ParseStringFlag;
-
+use CrowdSec\Vendor\IPLib\Address\AddressInterface;
+use CrowdSec\Vendor\IPLib\Address\IPv4;
+use CrowdSec\Vendor\IPLib\Address\Type as AddressType;
+use CrowdSec\Vendor\IPLib\Factory;
+use CrowdSec\Vendor\IPLib\ParseStringFlag;
 /**
  * Represents an address range in subnet format (eg CIDR).
  *
@@ -22,21 +21,18 @@ class Subnet extends AbstractRange
      * @var \IPLib\Address\AddressInterface
      */
     protected $fromAddress;
-
     /**
      * Final address of the range.
      *
      * @var \IPLib\Address\AddressInterface
      */
     protected $toAddress;
-
     /**
      * Number of the same bits of the range.
      *
      * @var int
      */
     protected $networkPrefix;
-
     /**
      * The type of the range of this IP range.
      *
@@ -45,14 +41,12 @@ class Subnet extends AbstractRange
      * @since 1.5.0
      */
     protected $rangeType;
-
     /**
      * The 6to4 address IPv6 address range.
      *
      * @var self|null
      */
     private static $sixToFour;
-
     /**
      * Initializes the instance.
      *
@@ -68,7 +62,6 @@ class Subnet extends AbstractRange
         $this->toAddress = $toAddress;
         $this->networkPrefix = $networkPrefix;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -78,7 +71,6 @@ class Subnet extends AbstractRange
     {
         return $this->toString();
     }
-
     /**
      * @deprecated since 1.17.0: use the parseString() method instead.
      * For upgrading:
@@ -92,11 +84,10 @@ class Subnet extends AbstractRange
      * @see \IPLib\Range\Subnet::parseString()
      * @since 1.10.0 added the $supportNonDecimalIPv4 argument
      */
-    public static function fromString($range, $supportNonDecimalIPv4 = false)
+    public static function fromString($range, $supportNonDecimalIPv4 = \false)
     {
         return static::parseString($range, ParseStringFlag::MAY_INCLUDE_PORT | ParseStringFlag::MAY_INCLUDE_ZONEID | ($supportNonDecimalIPv4 ? ParseStringFlag::IPV4_MAYBE_NON_DECIMAL : 0));
     }
-
     /**
      * Try get the range instance starting from its string representation.
      *
@@ -118,7 +109,7 @@ class Subnet extends AbstractRange
             return null;
         }
         $flags = (int) $flags;
-        if (strpos($parts[0], ':') === false && $flags & ParseStringFlag::IPV4SUBNET_MAYBE_COMPACT) {
+        if (strpos($parts[0], ':') === \false && $flags & ParseStringFlag::IPV4SUBNET_MAYBE_COMPACT) {
             $missingDots = 3 - substr_count($parts[0], '.');
             if ($missingDots > 0) {
                 $parts[0] .= str_repeat('.0', $missingDots);
@@ -140,32 +131,25 @@ class Subnet extends AbstractRange
         }
         $numSameBytes = $networkPrefix >> 3;
         $sameBytes = array_slice($addressBytes, 0, $numSameBytes);
-        $differentBytesStart = ($totalBytes === $numSameBytes) ? array() : array_fill(0, $totalBytes - $numSameBytes, 0);
-        $differentBytesEnd = ($totalBytes === $numSameBytes) ? array() : array_fill(0, $totalBytes - $numSameBytes, 255);
+        $differentBytesStart = $totalBytes === $numSameBytes ? array() : array_fill(0, $totalBytes - $numSameBytes, 0);
+        $differentBytesEnd = $totalBytes === $numSameBytes ? array() : array_fill(0, $totalBytes - $numSameBytes, 255);
         $startSameBits = $networkPrefix % 8;
         if ($startSameBits !== 0) {
             $varyingByte = $addressBytes[$numSameBytes];
-            $differentBytesStart[0] = $varyingByte & bindec(str_pad(str_repeat('1', $startSameBits), 8, '0', STR_PAD_RIGHT));
+            $differentBytesStart[0] = $varyingByte & bindec(str_pad(str_repeat('1', $startSameBits), 8, '0', \STR_PAD_RIGHT));
             $differentBytesEnd[0] = $differentBytesStart[0] + bindec(str_repeat('1', 8 - $startSameBits));
         }
-
-        return new static(
-            Factory::addressFromBytes(array_merge($sameBytes, $differentBytesStart)),
-            Factory::addressFromBytes(array_merge($sameBytes, $differentBytesEnd)),
-            $networkPrefix
-        );
+        return new static(Factory::addressFromBytes(array_merge($sameBytes, $differentBytesStart)), Factory::addressFromBytes(array_merge($sameBytes, $differentBytesEnd)), $networkPrefix);
     }
-
     /**
      * {@inheritdoc}
      *
      * @see \IPLib\Range\RangeInterface::toString()
      */
-    public function toString($long = false)
+    public function toString($long = \false)
     {
         return $this->fromAddress->toString($long) . '/' . $this->networkPrefix;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -175,7 +159,6 @@ class Subnet extends AbstractRange
     {
         return $this->fromAddress->getAddressType();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -185,7 +168,6 @@ class Subnet extends AbstractRange
     {
         return $this->fromAddress;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -195,7 +177,6 @@ class Subnet extends AbstractRange
     {
         return $this->toAddress;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -205,7 +186,6 @@ class Subnet extends AbstractRange
     {
         return $this->fromAddress->getComparableString();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -215,7 +195,6 @@ class Subnet extends AbstractRange
     {
         return $this->toAddress->getComparableString();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -225,7 +204,6 @@ class Subnet extends AbstractRange
     {
         return $this;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -243,7 +221,6 @@ class Subnet extends AbstractRange
                 return $networkPrefix % 16 === 0 ? new Pattern($address, $address, 8 - $networkPrefix / 16) : null;
         }
     }
-
     /**
      * Get the 6to4 address IPv6 address range.
      *
@@ -256,10 +233,8 @@ class Subnet extends AbstractRange
         if (self::$sixToFour === null) {
             self::$sixToFour = self::parseString('2002::/16');
         }
-
         return self::$sixToFour;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -270,7 +245,6 @@ class Subnet extends AbstractRange
     {
         return $this->networkPrefix;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -291,10 +265,8 @@ class Subnet extends AbstractRange
             $bytes[] = bindec(str_pad(str_repeat('1', $prefix), 8, '0'));
         }
         $bytes = array_pad($bytes, 4, 0);
-
         return IPv4::fromBytes($bytes);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -304,15 +276,17 @@ class Subnet extends AbstractRange
     {
         switch ($this->getAddressType()) {
             case AddressType::T_IPv4:
-                $unitSize = 8; // bytes
+                $unitSize = 8;
+                // bytes
                 $maxUnits = 4;
-                $isHex = false;
+                $isHex = \false;
                 $rxUnit = '\d+';
                 break;
             case AddressType::T_IPv6:
-                $unitSize = 4; // nibbles
+                $unitSize = 4;
+                // nibbles
                 $maxUnits = 32;
-                $isHex = true;
+                $isHex = \true;
                 $rxUnit = '[0-9A-Fa-f]';
                 break;
         }
@@ -325,7 +299,7 @@ class Subnet extends AbstractRange
         $numVariants = 1 << $extraBits;
         $result = array();
         $unitsToRemove = $maxUnits - $prefixUnits;
-        $initialPointer = preg_replace("/^(({$rxUnit})\.){{$unitsToRemove}}/", '', $this->getStartAddress()->getReverseDNSLookupName());
+        $initialPointer = preg_replace("/^(({$rxUnit})\\.){{$unitsToRemove}}/", '', $this->getStartAddress()->getReverseDNSLookupName());
         $chunks = explode('.', $initialPointer, 2);
         for ($index = 0; $index < $numVariants; $index++) {
             if ($index !== 0) {
@@ -333,10 +307,8 @@ class Subnet extends AbstractRange
             }
             $result[] = implode('.', $chunks);
         }
-
         return $result;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -347,7 +319,6 @@ class Subnet extends AbstractRange
         $fromAddress = $this->fromAddress;
         $maxPrefix = $fromAddress::getNumberOfBits();
         $prefix = $this->getNetworkPrefix();
-
-        return pow(2, ($maxPrefix - $prefix));
+        return pow(2, $maxPrefix - $prefix);
     }
 }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace CrowdSecWordPressBouncer;
 
-use CrowdSec\LapiClient\Constants as LapiConstants;
-use CrowdSec\RemediationEngine\CacheStorage\CacheStorageException;
-use CrowdSec\RemediationEngine\LapiRemediation;
-use CrowdSec\Common\Logger\FileLog;
-use CrowdSecBouncer\AbstractBouncer;
-use CrowdSecBouncer\BouncerException;
-use Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\CrowdSec\LapiClient\Constants as LapiConstants;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage\CacheStorageException;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\LapiRemediation;
+use CrowdSec\Vendor\CrowdSec\Common\Logger\FileLog;
+use CrowdSec\Vendor\CrowdSecBouncer\AbstractBouncer;
+use CrowdSec\Vendor\CrowdSecBouncer\BouncerException;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/Constants.php';
 

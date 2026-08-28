@@ -1,5 +1,7 @@
 <?php
 
+namespace CrowdSec\Vendor;
+
 /*
  * This file is part of the Symfony package.
  *
@@ -8,9 +10,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-if (\PHP_VERSION_ID < 80000 && extension_loaded('tokenizer')) {
-    class PhpToken extends Symfony\Polyfill\Php80\PhpToken
+if (\PHP_VERSION_ID < 80000 && \extension_loaded('tokenizer')) {
+    class PhpToken extends \Symfony\Polyfill\Php80\PhpToken
     {
     }
+    \class_alias('CrowdSec\Vendor\PhpToken', 'PhpToken', \false);
 }

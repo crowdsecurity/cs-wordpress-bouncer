@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Finder\Iterator;
+namespace CrowdSec\Vendor\Symfony\Component\Finder\Iterator;
 
 /**
  * ExcludeDirectoryFilterIterator filters out directories.
@@ -26,7 +25,6 @@ class ExcludeDirectoryFilterIterator extends \FilterIterator implements \Recursi
     private $isRecursive;
     private $excludedDirs = [];
     private $excludedPattern;
-
     /**
      * @param \Iterator $iterator    The Iterator to filter
      * @param string[]  $directories An array of directories to exclude
@@ -41,16 +39,14 @@ class ExcludeDirectoryFilterIterator extends \FilterIterator implements \Recursi
             if (!$this->isRecursive || str_contains($directory, '/')) {
                 $patterns[] = preg_quote($directory, '#');
             } else {
-                $this->excludedDirs[$directory] = true;
+                $this->excludedDirs[$directory] = \true;
             }
         }
         if ($patterns) {
-            $this->excludedPattern = '#(?:^|/)(?:'.implode('|', $patterns).')(?:/|$)#';
+            $this->excludedPattern = '#(?:^|/)(?:' . implode('|', $patterns) . ')(?:/|$)#';
         }
-
         parent::__construct($iterator);
     }
-
     /**
      * Filters the iterator values.
      *
@@ -60,19 +56,15 @@ class ExcludeDirectoryFilterIterator extends \FilterIterator implements \Recursi
     public function accept()
     {
         if ($this->isRecursive && isset($this->excludedDirs[$this->getFilename()]) && $this->isDir()) {
-            return false;
+            return \false;
         }
-
         if ($this->excludedPattern) {
             $path = $this->isDir() ? $this->current()->getRelativePathname() : $this->current()->getRelativePath();
             $path = str_replace('\\', '/', $path);
-
             return !preg_match($this->excludedPattern, $path);
         }
-
-        return true;
+        return \true;
     }
-
     /**
      * @return bool
      */
@@ -81,7 +73,6 @@ class ExcludeDirectoryFilterIterator extends \FilterIterator implements \Recursi
     {
         return $this->isRecursive && $this->iterator->hasChildren();
     }
-
     /**
      * @return self
      */
@@ -91,7 +82,6 @@ class ExcludeDirectoryFilterIterator extends \FilterIterator implements \Recursi
         $children = new self($this->iterator->getChildren(), []);
         $children->excludedDirs = $this->excludedDirs;
         $children->excludedPattern = $this->excludedPattern;
-
         return $children;
     }
 }

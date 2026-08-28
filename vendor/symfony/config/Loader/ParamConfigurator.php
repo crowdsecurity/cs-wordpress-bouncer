@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Config\Loader;
+namespace CrowdSec\Vendor\Symfony\Component\Config\Loader;
 
 /**
  * Placeholder for a parameter.
@@ -19,14 +18,12 @@ namespace Symfony\Component\Config\Loader;
 class ParamConfigurator
 {
     private $name;
-
     public function __construct(string $name)
     {
         $this->name = $name;
     }
-
     public function __toString(): string
     {
-        return '%'.$this->name.'%';
+        return '%' . $this->name . '%';
     }
 }

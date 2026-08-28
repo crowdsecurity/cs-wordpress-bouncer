@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\LapiClient;
 
-namespace CrowdSec\LapiClient;
-
-use CrowdSec\Common\Constants as CommonConstants;
-
+use CrowdSec\Vendor\CrowdSec\Common\Constants as CommonConstants;
 /**
  * Main constants of the library.
  *

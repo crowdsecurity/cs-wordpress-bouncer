@@ -1,15 +1,13 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage;
 
-namespace CrowdSec\RemediationEngine\CacheStorage;
-
-use CrowdSec\RemediationEngine\Configuration\Cache\PhpFiles as PhpFilesCacheConfig;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\Cache\Adapter\PhpFilesAdapter;
-use Symfony\Component\Cache\Adapter\TagAwareAdapter;
-use Symfony\Component\Config\Definition\Processor;
-
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Configuration\Cache\PhpFiles as PhpFilesCacheConfig;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\PhpFilesAdapter;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\TagAwareAdapter;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Processor;
 class PhpFiles extends AbstractCache
 {
     /**
@@ -32,7 +30,6 @@ class PhpFiles extends AbstractCache
         }
         parent::__construct($this->configs, $adapter, $logger);
     }
-
     /**
      * Process and validate input configurations.
      */

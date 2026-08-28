@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace CrowdSec\Common\Client\HttpMessage;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage;
 
 /**
  * HTTP messages consist of requests from a client to CrowdSec and responses
@@ -21,7 +20,6 @@ abstract class AbstractMessage
      * @var array
      */
     protected $headers = [];
-
     public function getHeaders(): array
     {
         return $this->headers;

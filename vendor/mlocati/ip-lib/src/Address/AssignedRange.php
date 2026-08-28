@@ -1,9 +1,8 @@
 <?php
 
-namespace IPLib\Address;
+namespace CrowdSec\Vendor\IPLib\Address;
 
-use IPLib\Range\RangeInterface;
-
+use CrowdSec\Vendor\IPLib\Range\RangeInterface;
 /**
  * Represents an IP address range with an assigned range type.
  *
@@ -17,21 +16,18 @@ class AssignedRange
      * @var \IPLib\Range\RangeInterface
      */
     protected $range;
-
     /**
      * The range type.
      *
      * @var int one of the \IPLib\Range\Type::T_ constants
      */
     protected $type;
-
     /**
      * The list of exceptions for this range type.
      *
      * @var \IPLib\Address\AssignedRange[]
      */
     protected $exceptions;
-
     /**
      * Initialize the instance.
      *
@@ -45,7 +41,6 @@ class AssignedRange
         $this->type = $type;
         $this->exceptions = $exceptions;
     }
-
     /**
      * Get the range definition.
      *
@@ -55,7 +50,6 @@ class AssignedRange
     {
         return $this->range;
     }
-
     /**
      * Get the range type.
      *
@@ -65,7 +59,6 @@ class AssignedRange
     {
         return $this->type;
     }
-
     /**
      * Get the list of exceptions for this range type.
      *
@@ -75,7 +68,6 @@ class AssignedRange
     {
         return $this->exceptions;
     }
-
     /**
      * Get the assigned type for a specific address.
      *
@@ -97,10 +89,8 @@ class AssignedRange
                 $result = $this->type;
             }
         }
-
         return $result;
     }
-
     /**
      * Get the assigned type for a specific address range.
      *
@@ -120,7 +110,7 @@ class AssignedRange
             if ($myEnd < $rangeStart) {
                 $result = null;
             } elseif ($rangeStart < $myStart || $rangeEnd > $myEnd) {
-                $result = false;
+                $result = \false;
             } else {
                 $result = null;
                 foreach ($this->exceptions as $exception) {
@@ -134,7 +124,6 @@ class AssignedRange
                 }
             }
         }
-
         return $result;
     }
 }

@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\Configuration;
 
-namespace CrowdSec\RemediationEngine\Configuration;
-
-use CrowdSec\Common\Configuration\AbstractConfiguration;
-
+use CrowdSec\Vendor\CrowdSec\Common\Configuration\AbstractConfiguration;
 /**
  * The remediation cache common configuration.
  *
@@ -21,10 +19,7 @@ abstract class AbstractCache extends AbstractConfiguration
     /**
      * @var string[]
      */
-    protected $keys = [
-        'use_cache_tags',
-    ];
-
+    protected $keys = ['use_cache_tags'];
     /**
      * Common cache settings.
      *
@@ -32,8 +27,6 @@ abstract class AbstractCache extends AbstractConfiguration
      */
     protected function addCommonNodes($rootNode)
     {
-        $rootNode->children()
-            ->booleanNode('use_cache_tags')->defaultFalse()->end()
-        ->end();
+        $rootNode->children()->booleanNode('use_cache_tags')->defaultFalse()->end()->end();
     }
 }

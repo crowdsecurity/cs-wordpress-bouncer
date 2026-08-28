@@ -8,13 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Contracts\Cache;
 
-namespace Symfony\Contracts\Cache;
-
-use Psr\Cache\CacheException;
-use Psr\Cache\CacheItemInterface;
-use Psr\Cache\InvalidArgumentException;
-
+use CrowdSec\Vendor\Psr\Cache\CacheException;
+use CrowdSec\Vendor\Psr\Cache\CacheItemInterface;
+use CrowdSec\Vendor\Psr\Cache\InvalidArgumentException;
 /**
  * Augments PSR-6's CacheItemInterface with support for tags and metadata.
  *
@@ -26,22 +24,18 @@ interface ItemInterface extends CacheItemInterface
      * References the Unix timestamp stating when the item will expire.
      */
     public const METADATA_EXPIRY = 'expiry';
-
     /**
      * References the time the item took to be created, in milliseconds.
      */
     public const METADATA_CTIME = 'ctime';
-
     /**
      * References the list of tags that were assigned to the item, as string[].
      */
     public const METADATA_TAGS = 'tags';
-
     /**
      * Reserved characters that cannot be used in a key or tag.
      */
     public const RESERVED_CHARACTERS = '{}()/\@:';
-
     /**
      * Adds a tag to a cache item.
      *
@@ -55,7 +49,6 @@ interface ItemInterface extends CacheItemInterface
      * @throws CacheException           When the item comes from a pool that is not tag-aware
      */
     public function tag($tags): self;
-
     /**
      * Returns a list of metadata info that were saved alongside with the cached value.
      *

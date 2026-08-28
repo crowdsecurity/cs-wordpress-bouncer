@@ -1,12 +1,8 @@
 <?php
 
-require_once __DIR__.'/../vendor/autoload.php';
+namespace CrowdSec\Vendor;
 
-use Gregwar\Captcha\CaptchaBuilder;
-
-echo count(CaptchaBuilder::create()
-    ->build()
-    ->getFingerprint()
-);
-
+require_once __DIR__ . '/../vendor/autoload.php';
+use CrowdSec\Vendor\Gregwar\Captcha\CaptchaBuilder;
+echo \count(CaptchaBuilder::create()->build()->getFingerprint());
 echo "\n";

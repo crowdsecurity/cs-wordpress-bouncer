@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine;
 
-namespace CrowdSec\RemediationEngine;
-
-use CrowdSec\Common\Exception;
-
+use CrowdSec\Vendor\CrowdSec\Common\Exception;
 /**
  * Exception class for all exceptions thrown by CrowdSec Remediation engine.
  *

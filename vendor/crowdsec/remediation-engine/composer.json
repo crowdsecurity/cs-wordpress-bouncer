@@ -1,5 +1,5 @@
 {
-    "name": "crowdsec/remediation-engine",
+    "name": "crowdsec\/remediation-engine",
     "description": "The official PHP remediation engine for CrowdSec",
     "type": "library",
     "license": "MIT",
@@ -26,41 +26,41 @@
         },
         {
             "name": "Julien Loizelet",
-            "homepage": "https://github.com/julienloizelet/",
+            "homepage": "https:\/\/github.com\/julienloizelet\/",
             "role": "Developer"
         }
     ],
     "autoload": {
         "psr-4": {
-            "CrowdSec\\RemediationEngine\\": "src/"
+            "CrowdSec\\Vendor\\CrowdSec\\RemediationEngine\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "CrowdSec\\RemediationEngine\\Tests\\": "tests/"
+            "CrowdSec\\Vendor\\CrowdSec\\RemediationEngine\\Tests\\": "tests\/"
         }
     },
     "require": {
         "php": "^7.2.5 || ^8.0",
         "ext-json": "*",
-        "symfony/config": "^4.4.27 || ^5.2 || ^6.0 || ^7.2",
-        "symfony/cache": "^5.4.11 || ^6.0.11 || ^7.2.1",
-        "crowdsec/common": "^3.0.0",
-        "crowdsec/capi-client": "^3.4.0",
-        "crowdsec/lapi-client": "^3.6.0",
-        "mlocati/ip-lib": "^1.18",
-        "geoip2/geoip2": "^2.13.0",
-        "monolog/monolog": "^1.17 || ^2.1 || ^3.8",
-        "psr/log": "^1.0 || ^2.0 || ^3.0",
-        "psr/cache": "^1.0 || ^2.0 || ^3.0"
+        "symfony\/config": "^4.4.27 || ^5.2 || ^6.0 || ^7.2",
+        "symfony\/cache": "^5.4.11 || ^6.0.11 || ^7.2.1",
+        "crowdsec\/common": "^3.0.0",
+        "crowdsec\/capi-client": "^3.4.0",
+        "crowdsec\/lapi-client": "^3.6.0",
+        "mlocati\/ip-lib": "^1.18",
+        "geoip2\/geoip2": "^2.13.0",
+        "monolog\/monolog": "^1.17 || ^2.1 || ^3.8",
+        "psr\/log": "^1.0 || ^2.0 || ^3.0",
+        "psr\/cache": "^1.0 || ^2.0 || ^3.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^8.5.30 || ^9.3",
-        "mikey179/vfsstream": "^1.6.11",
+        "phpunit\/phpunit": "^8.5.30 || ^9.3",
+        "mikey179\/vfsstream": "^1.6.11",
         "ext-curl": "*"
     },
     "conflict": {
-        "symfony/cache": "6.2.3 || 6.1.9 || 6.0.17 || 5.4.17"
+        "symfony\/cache": "6.2.3 || 6.1.9 || 6.0.17 || 5.4.17"
     },
     "suggest": {
         "ext-curl": "*"

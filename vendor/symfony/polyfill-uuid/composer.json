@@ -1,18 +1,23 @@
 {
-    "name": "symfony/polyfill-uuid",
+    "name": "symfony\/polyfill-uuid",
     "type": "library",
     "description": "Symfony polyfill for uuid functions",
-    "keywords": ["polyfill", "compatibility", "portable", "uuid"],
-    "homepage": "https://symfony.com",
+    "keywords": [
+        "polyfill",
+        "compatibility",
+        "portable",
+        "uuid"
+    ],
+    "homepage": "https:\/\/symfony.com",
     "license": "MIT",
     "authors": [
         {
-            "name": "Grégoire Pineau",
+            "name": "Gr\u00e9goire Pineau",
             "email": "lyrixx@lyrixx.info"
         },
         {
             "name": "Symfony Community",
-            "homepage": "https://symfony.com/contributors"
+            "homepage": "https:\/\/symfony.com\/contributors"
         }
     ],
     "require": {
@@ -22,8 +27,12 @@
         "ext-uuid": "*"
     },
     "autoload": {
-        "psr-4": { "Symfony\\Polyfill\\Uuid\\": "" },
-        "files": [ "bootstrap.php" ]
+        "psr-4": {
+            "Symfony\\Polyfill\\Uuid\\": ""
+        },
+        "files": [
+            "bootstrap.php"
+        ]
     },
     "suggest": {
         "ext-uuid": "For best performance"
@@ -31,8 +40,8 @@
     "minimum-stability": "dev",
     "extra": {
         "thanks": {
-            "name": "symfony/polyfill",
-            "url": "https://github.com/symfony/polyfill"
+            "name": "symfony\/polyfill",
+            "url": "https:\/\/github.com\/symfony\/polyfill"
         }
     }
 }

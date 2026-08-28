@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace GeoIp2;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\GeoIp2;
 
 interface ProviderInterface
 {
@@ -12,7 +11,6 @@ interface ProviderInterface
      * @return \GeoIp2\Model\Country a Country model for the requested IP address
      */
     public function country(string $ipAddress): Model\Country;
-
     /**
      * @param string $ipAddress an IPv4 or IPv6 address to lookup
      *

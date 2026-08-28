@@ -1,16 +1,14 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSecBouncer;
 
-namespace CrowdSecBouncer;
-
-use Twig\Environment;
-use Twig\Error\LoaderError;
-use Twig\Error\RuntimeError;
-use Twig\Error\SyntaxError;
-use Twig\Loader\FilesystemLoader;
-use Twig\TemplateWrapper;
-
+use CrowdSec\Vendor\Twig\Environment;
+use CrowdSec\Vendor\Twig\Error\LoaderError;
+use CrowdSec\Vendor\Twig\Error\RuntimeError;
+use CrowdSec\Vendor\Twig\Error\SyntaxError;
+use CrowdSec\Vendor\Twig\Loader\FilesystemLoader;
+use CrowdSec\Vendor\Twig\TemplateWrapper;
 /**
  * The template engine.
  *
@@ -25,7 +23,6 @@ class Template
 {
     /** @var TemplateWrapper */
     private $template;
-
     /**
      * @throws LoaderError
      * @throws RuntimeError
@@ -37,7 +34,6 @@ class Template
         $env = new Environment($loader, $options);
         $this->template = $env->load($path);
     }
-
     public function render(array $config = []): string
     {
         return $this->template->render(['config' => $config]);

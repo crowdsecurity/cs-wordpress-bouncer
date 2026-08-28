@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\CapiClient\Storage;
 
-namespace CrowdSec\CapiClient\Storage;
-
-use CrowdSec\CapiClient\Constants;
-
+use CrowdSec\Vendor\CrowdSec\CapiClient\Constants;
 /**
  * File storage. Should be used only for test or/and as an example of StorageInterface implementation.
  *
@@ -19,7 +17,6 @@ use CrowdSec\CapiClient\Constants;
 class FileStorage implements StorageInterface
 {
     public const MACHINE_ID_FILE = 'machine-id.json';
-
     public const PASSWORD_FILE = 'password.json';
     public const SCENARIOS_FILE = 'scenarios.json';
     public const TOKEN_FILE = 'token.json';
@@ -31,94 +28,75 @@ class FileStorage implements StorageInterface
      * @var string
      */
     private $rootDir;
-
     public function __construct(string $rootDir = __DIR__, string $env = Constants::ENV_DEV)
     {
         $this->rootDir = $rootDir;
         $this->env = $env;
     }
-
     public function retrieveMachineId(): ?string
     {
         $storageContent = $this->readFile($this->getBasePath() . self::MACHINE_ID_FILE);
-
         return !empty($storageContent['machine_id']) ? $storageContent['machine_id'] : null;
     }
-
     public function retrievePassword(): ?string
     {
         $storageContent = $this->readFile($this->getBasePath() . self::PASSWORD_FILE);
-
         return !empty($storageContent['password']) ? $storageContent['password'] : null;
     }
-
     public function retrieveScenarios(): ?array
     {
         $storageContent = $this->readFile($this->getBasePath() . self::SCENARIOS_FILE);
-
         return !empty($storageContent['scenarios']) ? $storageContent['scenarios'] : null;
     }
-
     public function retrieveToken(): ?string
     {
         $storageContent = $this->readFile($this->getBasePath() . self::TOKEN_FILE);
-
         return !empty($storageContent['token']) ? $storageContent['token'] : null;
     }
-
     public function storeMachineId(string $machineId): bool
     {
         try {
             $json = json_encode(['machine_id' => $machineId]);
             $this->writeFile($this->getBasePath() . self::MACHINE_ID_FILE, $json);
         } catch (\Exception $e) {
-            return false;
+            return \false;
         }
-
-        return true;
+        return \true;
     }
-
     public function storePassword(string $password): bool
     {
         try {
             $json = json_encode(['password' => $password]);
             $this->writeFile($this->getBasePath() . self::PASSWORD_FILE, $json);
         } catch (\Exception $e) {
-            return false;
+            return \false;
         }
-
-        return true;
+        return \true;
     }
-
     public function storeScenarios(array $scenarios): bool
     {
         try {
             $json = json_encode(['scenarios' => $scenarios]);
             $this->writeFile($this->getBasePath() . self::SCENARIOS_FILE, $json);
         } catch (\Exception $e) {
-            return false;
+            return \false;
         }
-
-        return true;
+        return \true;
     }
-
     public function storeToken(string $token): bool
     {
         try {
             $json = json_encode(['token' => $token]);
             $this->writeFile($this->getBasePath() . self::TOKEN_FILE, $json);
         } catch (\Exception $e) {
-            return false;
+            return \false;
         }
-
-        return true;
+        return \true;
     }
-
     private function getBasePath(): string
     {
         return $this->rootDir . '/' . $this->env . '-';
     }
-
     /**
      * Read the content of some file.
      *
@@ -128,17 +106,15 @@ class FileStorage implements StorageInterface
     {
         $result = [];
         $string = @file_get_contents($file);
-        if (false === $string) {
+        if (\false === $string) {
             return $result;
         }
-        $json = json_decode($string, true);
+        $json = json_decode($string, \true);
         if (null === $json) {
             return $result;
         }
-
         return $json;
     }
-
     /**
      * Write some content in a file.
      */

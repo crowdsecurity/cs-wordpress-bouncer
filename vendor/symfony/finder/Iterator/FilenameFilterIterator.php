@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Finder\Iterator;
 
-namespace Symfony\Component\Finder\Iterator;
-
-use Symfony\Component\Finder\Glob;
-
+use CrowdSec\Vendor\Symfony\Component\Finder\Glob;
 /**
  * FilenameFilterIterator filters files by patterns (a regexp, a glob, or a string).
  *
@@ -32,7 +30,6 @@ class FilenameFilterIterator extends MultiplePcreFilterIterator
     {
         return $this->isAccepted($this->current()->getFilename());
     }
-
     /**
      * Converts glob to regexp.
      *

@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Configuration;
 
-namespace CrowdSec\Common\Configuration;
-
-use Symfony\Component\Config\Definition\ConfigurationInterface;
-
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\ConfigurationInterface;
 /**
  * The abstract configuration.
  *
@@ -22,7 +20,6 @@ abstract class AbstractConfiguration implements ConfigurationInterface
      * @var string[]
      */
     protected $keys = [];
-
     /**
      * Keep only necessary configs.
      */

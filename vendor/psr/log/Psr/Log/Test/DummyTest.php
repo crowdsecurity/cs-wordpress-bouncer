@@ -1,6 +1,6 @@
 <?php
 
-namespace Psr\Log\Test;
+namespace CrowdSec\Vendor\Psr\Log\Test;
 
 /**
  * This class is internal and does not follow the BC promise.

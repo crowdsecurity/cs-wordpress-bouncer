@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,11 +9,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Monolog;
+namespace CrowdSec\Vendor\Monolog;
 
 use ArrayAccess;
-
 /**
  * Monolog log record interface for forward compatibility with Monolog 3.0
  *

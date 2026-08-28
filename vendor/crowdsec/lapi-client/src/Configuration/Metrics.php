@@ -1,14 +1,12 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\LapiClient\Configuration;
 
-namespace CrowdSec\LapiClient\Configuration;
-
-use CrowdSec\Common\Configuration\AbstractConfiguration;
-use CrowdSec\LapiClient\Constants;
-use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
-use Symfony\Component\Config\Definition\Builder\TreeBuilder;
-
+use CrowdSec\Vendor\CrowdSec\Common\Configuration\AbstractConfiguration;
+use CrowdSec\Vendor\CrowdSec\LapiClient\Constants;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\TreeBuilder;
 /**
  * The LAPI client metrics properties configuration.
  *
@@ -22,16 +20,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 class Metrics extends AbstractConfiguration
 {
     /** @var array<string> The list of each configuration tree key */
-    protected $keys = [
-        'name',
-        'type',
-        'last_pull',
-        'version',
-        'os',
-        'feature_flags',
-        'utc_startup_timestamp',
-    ];
-
+    protected $keys = ['name', 'type', 'last_pull', 'version', 'os', 'feature_flags', 'utc_startup_timestamp'];
     /**
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
@@ -41,25 +30,7 @@ class Metrics extends AbstractConfiguration
         $treeBuilder = new TreeBuilder('metricsConfig');
         /** @var ArrayNodeDefinition $rootNode */
         $rootNode = $treeBuilder->getRootNode();
-        $rootNode->children()
-            ->scalarNode('name')->isRequired()->cannotBeEmpty()->end()
-            ->scalarNode('type')->isRequired()->defaultValue(Constants::METRICS_TYPE)->end()
-            ->integerNode('last_pull')->end()
-            ->scalarNode('version')->isRequired()->cannotBeEmpty()->end()
-            ->integerNode('utc_startup_timestamp')->isRequired()->min(0)->end()
-            ->arrayNode('os')
-                ->children()
-                    ->scalarNode('name')->isRequired()->cannotBeEmpty()->end()
-                    ->scalarNode('version')->isRequired()->cannotBeEmpty()->end()
-                ->end()
-            ->end()
-            ->arrayNode('feature_flags')
-                ->scalarPrototype()->end()
-                ->defaultValue([])
-            ->end()
-        ->end()
-        ;
-
+        $rootNode->children()->scalarNode('name')->isRequired()->cannotBeEmpty()->end()->scalarNode('type')->isRequired()->defaultValue(Constants::METRICS_TYPE)->end()->integerNode('last_pull')->end()->scalarNode('version')->isRequired()->cannotBeEmpty()->end()->integerNode('utc_startup_timestamp')->isRequired()->min(0)->end()->arrayNode('os')->children()->scalarNode('name')->isRequired()->cannotBeEmpty()->end()->scalarNode('version')->isRequired()->cannotBeEmpty()->end()->end()->end()->arrayNode('feature_flags')->scalarPrototype()->end()->defaultValue([])->end()->end();
         return $treeBuilder;
     }
 }

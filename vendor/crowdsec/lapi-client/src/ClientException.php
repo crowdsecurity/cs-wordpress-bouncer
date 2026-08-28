@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\LapiClient;
 
-namespace CrowdSec\LapiClient;
-
-use CrowdSec\Common\Client\ClientException as CommonClientException;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\ClientException as CommonClientException;
 /**
  * Exception interface for all exceptions thrown by CrowdSec LAPI Client.
  *

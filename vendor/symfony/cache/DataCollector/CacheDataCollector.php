@@ -8,16 +8,14 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\DataCollector;
 
-namespace Symfony\Component\Cache\DataCollector;
-
-use Symfony\Component\Cache\Adapter\TraceableAdapter;
-use Symfony\Component\Cache\Adapter\TraceableAdapterEvent;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\DataCollector\DataCollector;
-use Symfony\Component\HttpKernel\DataCollector\LateDataCollectorInterface;
-
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\TraceableAdapter;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\TraceableAdapterEvent;
+use CrowdSec\Vendor\Symfony\Component\HttpFoundation\Request;
+use CrowdSec\Vendor\Symfony\Component\HttpFoundation\Response;
+use CrowdSec\Vendor\Symfony\Component\HttpKernel\DataCollector\DataCollector;
+use CrowdSec\Vendor\Symfony\Component\HttpKernel\DataCollector\LateDataCollectorInterface;
 /**
  * @author Aaron Scherer <aequasi@gmail.com>
  * @author Tobias Nyholm <tobias.nyholm@gmail.com>
@@ -30,12 +28,10 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
      * @var TraceableAdapter[]
      */
     private $instances = [];
-
     public function addInstance(string $name, TraceableAdapter $instance)
     {
         $this->instances[$name] = $instance;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -46,11 +42,9 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
         foreach ($this->instances as $name => $instance) {
             $this->data['instances']['calls'][$name] = $instance->getCalls();
         }
-
         $this->data['instances']['statistics'] = $this->calculateStatistics();
         $this->data['total']['statistics'] = $this->calculateTotalStatistics();
     }
-
     public function reset()
     {
         $this->data = [];
@@ -58,12 +52,10 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
             $instance->clearCalls();
         }
     }
-
     public function lateCollect()
     {
         $this->data['instances']['calls'] = $this->cloneVar($this->data['instances']['calls']);
     }
-
     /**
      * {@inheritdoc}
      */
@@ -71,7 +63,6 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
     {
         return 'cache';
     }
-
     /**
      * Method returns amount of logged Cache reads: "get" calls.
      */
@@ -79,7 +70,6 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
     {
         return $this->data['instances']['statistics'];
     }
-
     /**
      * Method returns the statistic totals.
      */
@@ -87,7 +77,6 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
     {
         return $this->data['total']['statistics'];
     }
-
     /**
      * Method returns all logged Cache call objects.
      *
@@ -97,24 +86,15 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
     {
         return $this->data['instances']['calls'];
     }
-
     private function calculateStatistics(): array
     {
         $statistics = [];
         foreach ($this->data['instances']['calls'] as $name => $calls) {
-            $statistics[$name] = [
-                'calls' => 0,
-                'time' => 0,
-                'reads' => 0,
-                'writes' => 0,
-                'deletes' => 0,
-                'hits' => 0,
-                'misses' => 0,
-            ];
+            $statistics[$name] = ['calls' => 0, 'time' => 0, 'reads' => 0, 'writes' => 0, 'deletes' => 0, 'hits' => 0, 'misses' => 0];
             /** @var TraceableAdapterEvent $call */
             foreach ($calls as $call) {
                 ++$statistics[$name]['calls'];
-                $statistics[$name]['time'] += ($call->end ?? microtime(true)) - $call->start;
+                $statistics[$name]['time'] += ($call->end ?? microtime(\true)) - $call->start;
                 if ('get' === $call->name) {
                     ++$statistics[$name]['reads'];
                     if ($call->hits) {
@@ -151,22 +131,12 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
                 $statistics[$name]['hit_read_ratio'] = null;
             }
         }
-
         return $statistics;
     }
-
     private function calculateTotalStatistics(): array
     {
         $statistics = $this->getStatistics();
-        $totals = [
-            'calls' => 0,
-            'time' => 0,
-            'reads' => 0,
-            'writes' => 0,
-            'deletes' => 0,
-            'hits' => 0,
-            'misses' => 0,
-        ];
+        $totals = ['calls' => 0, 'time' => 0, 'reads' => 0, 'writes' => 0, 'deletes' => 0, 'hits' => 0, 'misses' => 0];
         foreach ($statistics as $name => $values) {
             foreach ($totals as $key => $value) {
                 $totals[$key] += $statistics[$name][$key];
@@ -177,7 +147,6 @@ class CacheDataCollector extends DataCollector implements LateDataCollectorInter
         } else {
             $totals['hit_read_ratio'] = null;
         }
-
         return $totals;
     }
 }

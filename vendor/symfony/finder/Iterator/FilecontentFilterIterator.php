@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Finder\Iterator;
+namespace CrowdSec\Vendor\Symfony\Component\Finder\Iterator;
 
 /**
  * FilecontentFilterIterator filters files by their contents using patterns (regexps or strings).
@@ -30,23 +29,18 @@ class FilecontentFilterIterator extends MultiplePcreFilterIterator
     public function accept()
     {
         if (!$this->matchRegexps && !$this->noMatchRegexps) {
-            return true;
+            return \true;
         }
-
         $fileinfo = $this->current();
-
         if ($fileinfo->isDir() || !$fileinfo->isReadable()) {
-            return false;
+            return \false;
         }
-
         $content = $fileinfo->getContents();
         if (!$content) {
-            return false;
+            return \false;
         }
-
         return $this->isAccepted($content);
     }
-
     /**
      * Converts string to regexp if necessary.
      *
@@ -56,6 +50,6 @@ class FilecontentFilterIterator extends MultiplePcreFilterIterator
      */
     protected function toRegex(string $str)
     {
-        return $this->isRegex($str) ? $str : '/'.preg_quote($str, '/').'/';
+        return $this->isRegex($str) ? $str : '/' . preg_quote($str, '/') . '/';
     }
 }

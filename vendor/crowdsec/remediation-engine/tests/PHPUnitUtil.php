@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
 /**
  * Some helpers for Unit test.
  *
@@ -11,11 +11,9 @@ declare(strict_types=1);
  * @copyright Copyright (c) 2022+ CrowdSec
  * @license   MIT License
  */
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\Tests;
 
-namespace CrowdSec\RemediationEngine\Tests;
-
-use PHPUnit\Runner\Version;
-
+use CrowdSec\Vendor\PHPUnit\Runner\Version;
 class PHPUnitUtil
 {
     public static function assertRegExp($testCase, $pattern, $string, $message = '')
@@ -26,7 +24,6 @@ class PHPUnitUtil
             $testCase->assertRegExp($pattern, $string, $message);
         }
     }
-
     public static function assertDoesNotMatchRegExp($testCase, $pattern, $string, $message = '')
     {
         if (version_compare(self::getPHPUnitVersion(), '9.0', '>=')) {
@@ -35,16 +32,13 @@ class PHPUnitUtil
             $testCase->assertNotRegExp($pattern, $string, $message);
         }
     }
-
     public static function callMethod($obj, $name, array $args)
     {
         $class = new \ReflectionClass($obj);
         $method = $class->getMethod($name);
-        $method->setAccessible(true);
-
+        $method->setAccessible(\true);
         return $method->invokeArgs($obj, $args);
     }
-
     public static function getPHPUnitVersion(): string
     {
         return Version::id();

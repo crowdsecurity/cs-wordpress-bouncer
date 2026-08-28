@@ -4,7 +4,7 @@ use CrowdSecWordPressBouncer\Bouncer;
 
 require_once __DIR__ . '/options-config.php';
 
-use CrowdSecBouncer\BouncerException;
+use CrowdSec\Vendor\CrowdSecBouncer\BouncerException;
 use CrowdSecWordPressBouncer\Constants;
 define('CROWDSEC_REFRESH_BLOCKLIST_CRON_HOOK', 'crowdsec_refresh_blocklist_cron_hook');
 define('CROWDSEC_REFRESH_BLOCKLIST_CRON_INTERVAL', 'crowdsec_refresh_blocklist_cron_interval');

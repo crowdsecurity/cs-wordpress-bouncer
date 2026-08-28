@@ -1,13 +1,12 @@
 <?php
 
-namespace IPLib\Range;
+namespace CrowdSec\Vendor\IPLib\Range;
 
-use IPLib\Address\AddressInterface;
-use IPLib\Address\IPv4;
-use IPLib\Address\Type as AddressType;
-use IPLib\Factory;
-use IPLib\ParseStringFlag;
-
+use CrowdSec\Vendor\IPLib\Address\AddressInterface;
+use CrowdSec\Vendor\IPLib\Address\IPv4;
+use CrowdSec\Vendor\IPLib\Address\Type as AddressType;
+use CrowdSec\Vendor\IPLib\Factory;
+use CrowdSec\Vendor\IPLib\ParseStringFlag;
 /**
  * Represents a single address (eg a range that contains just one address).
  *
@@ -20,7 +19,6 @@ class Single extends AbstractRange
      * @var \IPLib\Address\AddressInterface
      */
     protected $address;
-
     /**
      * Initializes the instance.
      *
@@ -30,7 +28,6 @@ class Single extends AbstractRange
     {
         $this->address = $address;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -40,7 +37,6 @@ class Single extends AbstractRange
     {
         return $this->address->__toString();
     }
-
     /**
      * @deprecated since 1.17.0: use the parseString() method instead.
      * For upgrading:
@@ -54,11 +50,10 @@ class Single extends AbstractRange
      * @see \IPLib\Range\Single::parseString()
      * @since 1.10.0 added the $supportNonDecimalIPv4 argument
      */
-    public static function fromString($range, $supportNonDecimalIPv4 = false)
+    public static function fromString($range, $supportNonDecimalIPv4 = \false)
     {
         return static::parseString($range, ParseStringFlag::MAY_INCLUDE_PORT | ParseStringFlag::MAY_INCLUDE_ZONEID | ($supportNonDecimalIPv4 ? ParseStringFlag::IPV4_MAYBE_NON_DECIMAL : 0));
     }
-
     /**
      * Try get the range instance starting from its string representation.
      *
@@ -78,10 +73,8 @@ class Single extends AbstractRange
         if ($address !== null) {
             $result = new static($address);
         }
-
         return $result;
     }
-
     /**
      * Create the range instance starting from an address instance.
      *
@@ -95,17 +88,15 @@ class Single extends AbstractRange
     {
         return new static($address);
     }
-
     /**
      * {@inheritdoc}
      *
      * @see \IPLib\Range\RangeInterface::toString()
      */
-    public function toString($long = false)
+    public function toString($long = \false)
     {
         return $this->address->toString($long);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -115,7 +106,6 @@ class Single extends AbstractRange
     {
         return $this->address->getAddressType();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -125,7 +115,6 @@ class Single extends AbstractRange
     {
         return $this->address->getRangeType();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -133,16 +122,14 @@ class Single extends AbstractRange
      */
     public function contains(AddressInterface $address)
     {
-        $result = false;
+        $result = \false;
         if ($address->getAddressType() === $this->getAddressType()) {
-            if ($address->toString(false) === $this->address->toString(false)) {
-                $result = true;
+            if ($address->toString(\false) === $this->address->toString(\false)) {
+                $result = \true;
             }
         }
-
         return $result;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -152,7 +139,6 @@ class Single extends AbstractRange
     {
         return $this->address;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -162,7 +148,6 @@ class Single extends AbstractRange
     {
         return $this->address;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -172,7 +157,6 @@ class Single extends AbstractRange
     {
         return $this->address->getComparableString();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -182,7 +166,6 @@ class Single extends AbstractRange
     {
         return $this->address->getComparableString();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -192,7 +175,6 @@ class Single extends AbstractRange
     {
         return new Subnet($this->address, $this->address, $this->getNetworkPrefix());
     }
-
     /**
      * {@inheritdoc}
      *
@@ -202,7 +184,6 @@ class Single extends AbstractRange
     {
         return new Pattern($this->address, $this->address, 0);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -213,10 +194,8 @@ class Single extends AbstractRange
         if ($this->getAddressType() !== AddressType::T_IPv4) {
             return null;
         }
-
         return IPv4::fromBytes(array(255, 255, 255, 255));
     }
-
     /**
      * {@inheritdoc}
      *
@@ -226,7 +205,6 @@ class Single extends AbstractRange
     {
         return array($this->getStartAddress()->getReverseDNSLookupName());
     }
-
     /**
      * {@inheritdoc}
      *
@@ -236,7 +214,6 @@ class Single extends AbstractRange
     {
         return 1;
     }
-
     /**
      * {@inheritdoc}
      *

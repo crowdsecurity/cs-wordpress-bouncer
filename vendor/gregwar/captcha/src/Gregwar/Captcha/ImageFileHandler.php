@@ -1,9 +1,8 @@
 <?php
 
-namespace Gregwar\Captcha;
+namespace CrowdSec\Vendor\Gregwar\Captcha;
 
-use Symfony\Component\Finder\Finder;
-
+use CrowdSec\Vendor\Symfony\Component\Finder\Finder;
 /**
  * Handles actions related to captcha image files including saving and garbage collection
  *
@@ -17,25 +16,21 @@ class ImageFileHandler
      * @var string
      */
     protected $imageFolder;
-
     /**
      * Absolute path to public web folder
      * @var string
      */
     protected $webPath;
-
     /**
      * Frequency of garbage collection in fractions of 1
      * @var int
      */
     protected $gcFreq;
-
     /**
      * Maximum age of images in minutes
      * @var int
      */
     protected $expiration;
-
     /**
      * @param $imageFolder
      * @param $webPath
@@ -44,12 +39,11 @@ class ImageFileHandler
      */
     public function __construct($imageFolder, $webPath, $gcFreq, $expiration)
     {
-        $this->imageFolder      = $imageFolder;
-        $this->webPath          = $webPath;
-        $this->gcFreq           = $gcFreq;
-        $this->expiration       = $expiration;
+        $this->imageFolder = $imageFolder;
+        $this->webPath = $webPath;
+        $this->gcFreq = $gcFreq;
+        $this->expiration = $expiration;
     }
-
     /**
      * Saves the provided image content as a file
      *
@@ -60,14 +54,11 @@ class ImageFileHandler
     public function saveAsFile($contents)
     {
         $this->createFolderIfMissing();
-
         $filename = md5(uniqid()) . '.jpg';
         $filePath = $this->webPath . '/' . $this->imageFolder . '/' . $filename;
         imagejpeg($contents, $filePath, 15);
-
         return '/' . $this->imageFolder . '/' . $filename;
     }
-
     /**
      * Randomly runs garbage collection on the image directory
      *
@@ -76,23 +67,17 @@ class ImageFileHandler
     public function collectGarbage()
     {
         if (!mt_rand(1, $this->gcFreq) == 1) {
-            return false;
+            return \false;
         }
-
         $this->createFolderIfMissing();
-
         $finder = new Finder();
         $criteria = sprintf('<= now - %s minutes', $this->expiration);
-        $finder->in($this->webPath . '/' . $this->imageFolder)
-            ->date($criteria);
-
+        $finder->in($this->webPath . '/' . $this->imageFolder)->date($criteria);
         foreach ($finder->files() as $file) {
             unlink($file->getPathname());
         }
-
-        return true;
+        return \true;
     }
-
     /**
      * Creates the folder if it doesn't exist
      */

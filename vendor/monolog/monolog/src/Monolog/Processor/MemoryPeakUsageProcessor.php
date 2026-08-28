@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,8 +9,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Monolog\Processor;
+namespace CrowdSec\Vendor\Monolog\Processor;
 
 /**
  * Injects memory_get_peak_usage in all records
@@ -25,13 +25,10 @@ class MemoryPeakUsageProcessor extends MemoryProcessor
     public function __invoke(array $record): array
     {
         $usage = memory_get_peak_usage($this->realUsage);
-
         if ($this->useFormatting) {
             $usage = $this->formatBytes($usage);
         }
-
         $record['extra']['memory_peak_usage'] = $usage;
-
         return $record;
     }
 }

@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Marshaller;
 
-namespace Symfony\Component\Cache\Marshaller;
-
-use Symfony\Component\Cache\Exception\CacheException;
-
+use CrowdSec\Vendor\Symfony\Component\Cache\Exception\CacheException;
 /**
  * Serializes/unserializes values using igbinary_serialize() if available, serialize() otherwise.
  *
@@ -20,27 +18,24 @@ use Symfony\Component\Cache\Exception\CacheException;
  */
 class DefaultMarshaller implements MarshallerInterface
 {
-    private $useIgbinarySerialize = true;
+    private $useIgbinarySerialize = \true;
     private $throwOnSerializationFailure;
-
-    public function __construct(?bool $useIgbinarySerialize = null, bool $throwOnSerializationFailure = false)
+    public function __construct(?bool $useIgbinarySerialize = null, bool $throwOnSerializationFailure = \false)
     {
         if (null === $useIgbinarySerialize) {
             $useIgbinarySerialize = \extension_loaded('igbinary') && (\PHP_VERSION_ID < 70400 || version_compare('3.1.6', phpversion('igbinary'), '<='));
-        } elseif ($useIgbinarySerialize && (!\extension_loaded('igbinary') || (\PHP_VERSION_ID >= 70400 && version_compare('3.1.6', phpversion('igbinary'), '>')))) {
+        } elseif ($useIgbinarySerialize && (!\extension_loaded('igbinary') || \PHP_VERSION_ID >= 70400 && version_compare('3.1.6', phpversion('igbinary'), '>'))) {
             throw new CacheException(\extension_loaded('igbinary') && \PHP_VERSION_ID >= 70400 ? 'Please upgrade the "igbinary" PHP extension to v3.1.6 or higher.' : 'The "igbinary" PHP extension is not loaded.');
         }
         $this->useIgbinarySerialize = $useIgbinarySerialize;
         $this->throwOnSerializationFailure = $throwOnSerializationFailure;
     }
-
     /**
      * {@inheritdoc}
      */
     public function marshall(array $values, ?array &$failed): array
     {
         $serialized = $failed = [];
-
         foreach ($values as $id => $value) {
             try {
                 if ($this->useIgbinarySerialize) {
@@ -55,37 +50,34 @@ class DefaultMarshaller implements MarshallerInterface
                 $failed[] = $id;
             }
         }
-
         return $serialized;
     }
-
     /**
      * {@inheritdoc}
      */
     public function unmarshall(string $value)
     {
         if ('b:0;' === $value) {
-            return false;
+            return \false;
         }
         if ('N;' === $value) {
             return null;
         }
         static $igbinaryNull;
-        if ($value === ($igbinaryNull ?? $igbinaryNull = \extension_loaded('igbinary') ? igbinary_serialize(null) : false)) {
+        if ($value === ($igbinaryNull ?? $igbinaryNull = \extension_loaded('igbinary') ? igbinary_serialize(null) : \false)) {
             return null;
         }
-        $unserializeCallbackHandler = ini_set('unserialize_callback_func', __CLASS__.'::handleUnserializeCallback');
+        $unserializeCallbackHandler = ini_set('unserialize_callback_func', __CLASS__ . '::handleUnserializeCallback');
         try {
             if (':' === ($value[1] ?? ':')) {
-                if (false !== $value = unserialize($value)) {
+                if (\false !== $value = unserialize($value)) {
                     return $value;
                 }
-            } elseif (false === $igbinaryNull) {
+            } elseif (\false === $igbinaryNull) {
                 throw new \RuntimeException('Failed to unserialize values, did you forget to install the "igbinary" extension?');
             } elseif (null !== $value = igbinary_unserialize($value)) {
                 return $value;
             }
-
             throw new \DomainException(error_get_last() ? error_get_last()['message'] : 'Failed to unserialize values.');
         } catch (\Error $e) {
             throw new \ErrorException($e->getMessage(), $e->getCode(), \E_ERROR, $e->getFile(), $e->getLine());
@@ -93,12 +85,11 @@ class DefaultMarshaller implements MarshallerInterface
             ini_set('unserialize_callback_func', $unserializeCallbackHandler);
         }
     }
-
     /**
      * @internal
      */
     public static function handleUnserializeCallback(string $class)
     {
-        throw new \DomainException('Class not found: '.$class);
+        throw new \DomainException('Class not found: ' . $class);
     }
 }

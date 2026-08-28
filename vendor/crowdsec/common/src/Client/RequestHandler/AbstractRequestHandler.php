@@ -1,13 +1,11 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler;
 
-namespace CrowdSec\Common\Client\RequestHandler;
-
-use CrowdSec\Common\Client\HttpMessage\AppSecRequest;
-use CrowdSec\Common\Client\HttpMessage\Request;
-use CrowdSec\Common\Constants;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\AppSecRequest;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Request;
+use CrowdSec\Vendor\CrowdSec\Common\Constants;
 /**
  * Request handler abstraction.
  *
@@ -24,20 +22,17 @@ abstract class AbstractRequestHandler implements RequestHandlerInterface
      * @var array
      */
     private $configs;
-
     public function __construct(array $configs = [])
     {
         $this->configs = $configs;
     }
-
     /**
      * Retrieve a config value by name.
      */
     public function getConfig(string $name)
     {
-        return (isset($this->configs[$name])) ? $this->configs[$name] : null;
+        return isset($this->configs[$name]) ? $this->configs[$name] : null;
     }
-
     /**
      * Retrieve the appropriate timeout value for the current request.
      * The returned value will be used as milliseconds for AppSec requests and as seconds for API requests.
@@ -47,10 +42,8 @@ abstract class AbstractRequestHandler implements RequestHandlerInterface
         if ($request instanceof AppSecRequest) {
             return $this->getConfig('appsec_timeout_ms') ?? Constants::APPSEC_TIMEOUT_MS;
         }
-
         return $this->getConfig('api_timeout') ?? Constants::API_TIMEOUT;
     }
-
     /**
      * Retrieve the appropriate connect timeout value for the current request.
      */
@@ -59,7 +52,6 @@ abstract class AbstractRequestHandler implements RequestHandlerInterface
         if ($request instanceof AppSecRequest) {
             return $this->getConfig('appsec_connect_timeout_ms') ?? Constants::APPSEC_CONNECT_TIMEOUT_MS;
         }
-
         return $this->getConfig('api_connect_timeout') ?? Constants::API_CONNECT_TIMEOUT;
     }
 }

@@ -8,20 +8,18 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Adapter;
 
-namespace Symfony\Component\Cache\Adapter;
-
-use Psr\Cache\CacheItemInterface;
-use Psr\Cache\CacheItemPoolInterface;
-use Symfony\Component\Cache\CacheItem;
-use Symfony\Component\Cache\Exception\InvalidArgumentException;
-use Symfony\Component\Cache\PruneableInterface;
-use Symfony\Component\Cache\ResettableInterface;
-use Symfony\Component\Cache\Traits\ContractsTrait;
-use Symfony\Component\Cache\Traits\ProxyTrait;
-use Symfony\Component\VarExporter\VarExporter;
-use Symfony\Contracts\Cache\CacheInterface;
-
+use CrowdSec\Vendor\Psr\Cache\CacheItemInterface;
+use CrowdSec\Vendor\Psr\Cache\CacheItemPoolInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\CacheItem;
+use CrowdSec\Vendor\Symfony\Component\Cache\Exception\InvalidArgumentException;
+use CrowdSec\Vendor\Symfony\Component\Cache\PruneableInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\ResettableInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Traits\ContractsTrait;
+use CrowdSec\Vendor\Symfony\Component\Cache\Traits\ProxyTrait;
+use CrowdSec\Vendor\Symfony\Component\VarExporter\VarExporter;
+use CrowdSec\Vendor\Symfony\Contracts\Cache\CacheInterface;
 /**
  * Caches items at warm up time using a PHP array that is stored in shared memory by OPCache since PHP 7.0.
  * Warmed up items are read-only and run-time discovered items are cached using a fallback adapter.
@@ -33,14 +31,11 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
 {
     use ContractsTrait;
     use ProxyTrait;
-
     private $file;
     private $keys;
     private $values;
-
     private static $createCacheItem;
     private static $valuesCache = [];
-
     /**
      * @param string           $file         The PHP file were values are cached
      * @param AdapterInterface $fallbackPool A pool to fallback on when an item is not hit
@@ -49,20 +44,14 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
     {
         $this->file = $file;
         $this->pool = $fallbackPool;
-        self::$createCacheItem ?? self::$createCacheItem = \Closure::bind(
-            static function ($key, $value, $isHit) {
-                $item = new CacheItem();
-                $item->key = $key;
-                $item->value = $value;
-                $item->isHit = $isHit;
-
-                return $item;
-            },
-            null,
-            CacheItem::class
-        );
+        self::$createCacheItem ?? self::$createCacheItem = \Closure::bind(static function ($key, $value, $isHit) {
+            $item = new CacheItem();
+            $item->key = $key;
+            $item->value = $value;
+            $item->isHit = $isHit;
+            return $item;
+        }, null, CacheItem::class);
     }
-
     /**
      * This adapter takes advantage of how PHP stores arrays in its latest versions.
      *
@@ -76,10 +65,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (!$fallbackPool instanceof AdapterInterface) {
             $fallbackPool = new ProxyAdapter($fallbackPool);
         }
-
         return new static($file, $fallbackPool);
     }
-
     /**
      * {@inheritdoc}
      */
@@ -93,11 +80,9 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
             if ($this->pool instanceof CacheInterface) {
                 return $this->pool->get($key, $callback, $beta, $metadata);
             }
-
             return $this->doGet($this->pool, $key, $callback, $beta, $metadata);
         }
         $value = $this->values[$this->keys[$key]];
-
         if ('N;' === $value) {
             return null;
         }
@@ -109,10 +94,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
             unset($this->keys[$key]);
             goto get_from_pool;
         }
-
         return $value;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -127,10 +110,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (!isset($this->keys[$key])) {
             return $this->pool->getItem($key);
         }
-
         $value = $this->values[$this->keys[$key]];
-        $isHit = true;
-
+        $isHit = \true;
         if ('N;' === $value) {
             $value = null;
         } elseif ($value instanceof \Closure) {
@@ -138,13 +119,11 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
                 $value = $value();
             } catch (\Throwable $e) {
                 $value = null;
-                $isHit = false;
+                $isHit = \false;
             }
         }
-
         return (self::$createCacheItem)($key, $value, $isHit);
     }
-
     /**
      * {@inheritdoc}
      */
@@ -158,10 +137,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (null === $this->values) {
             $this->initialize();
         }
-
         return $this->generateItems($keys);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -175,10 +152,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (null === $this->values) {
             $this->initialize();
         }
-
         return isset($this->keys[$key]) || $this->pool->hasItem($key);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -192,10 +167,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (null === $this->values) {
             $this->initialize();
         }
-
         return !isset($this->keys[$key]) && $this->pool->deleteItem($key);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -203,16 +176,14 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
      */
     public function deleteItems(array $keys)
     {
-        $deleted = true;
+        $deleted = \true;
         $fallbackKeys = [];
-
         foreach ($keys as $key) {
             if (!\is_string($key)) {
                 throw new InvalidArgumentException(sprintf('Cache key must be string, "%s" given.', get_debug_type($key)));
             }
-
             if (isset($this->keys[$key])) {
-                $deleted = false;
+                $deleted = \false;
             } else {
                 $fallbackKeys[] = $key;
             }
@@ -220,14 +191,11 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (null === $this->values) {
             $this->initialize();
         }
-
         if ($fallbackKeys) {
             $deleted = $this->pool->deleteItems($fallbackKeys) && $deleted;
         }
-
         return $deleted;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -238,10 +206,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (null === $this->values) {
             $this->initialize();
         }
-
         return !isset($this->keys[$item->getKey()]) && $this->pool->save($item);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -252,10 +218,8 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
         if (null === $this->values) {
             $this->initialize();
         }
-
         return !isset($this->keys[$item->getKey()]) && $this->pool->saveDeferred($item);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -265,7 +229,6 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
     {
         return $this->pool->commit();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -274,17 +237,13 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
     public function clear(string $prefix = '')
     {
         $this->keys = $this->values = [];
-
         $cleared = @unlink($this->file) || !file_exists($this->file);
         unset(self::$valuesCache[$this->file]);
-
         if ($this->pool instanceof AdapterInterface) {
             return $this->pool->clear($prefix) && $cleared;
         }
-
         return $this->pool->clear() && $cleared;
     }
-
     /**
      * Store an array of cached values.
      *
@@ -298,22 +257,18 @@ class PhpArrayAdapter implements AdapterInterface, CacheInterface, PruneableInte
             if (!is_file($this->file)) {
                 throw new InvalidArgumentException(sprintf('Cache path exists and is not a file: "%s".', $this->file));
             }
-
             if (!is_writable($this->file)) {
                 throw new InvalidArgumentException(sprintf('Cache file is not writable: "%s".', $this->file));
             }
         } else {
             $directory = \dirname($this->file);
-
-            if (!is_dir($directory) && !@mkdir($directory, 0777, true)) {
+            if (!is_dir($directory) && !@mkdir($directory, 0777, \true)) {
                 throw new InvalidArgumentException(sprintf('Cache directory does not exist and cannot be created: "%s".', $directory));
             }
-
             if (!is_writable($directory)) {
                 throw new InvalidArgumentException(sprintf('Cache directory is not writable: "%s".', $directory));
             }
         }
-
         $preload = [];
         $dumpedValues = '';
         $dumpedMap = [];
@@ -326,11 +281,9 @@ return [[
 
 
 EOF;
-
         foreach ($values as $key => $value) {
             CacheItem::validateKey(\is_int($key) ? (string) $key : $key);
-            $isStaticValue = true;
-
+            $isStaticValue = \true;
             if (null === $value) {
                 $value = "'N;'";
             } elseif (\is_object($value) || \is_array($value)) {
@@ -342,45 +295,35 @@ EOF;
             } elseif (\is_string($value)) {
                 // Wrap "N;" in a closure to not confuse it with an encoded `null`
                 if ('N;' === $value) {
-                    $isStaticValue = false;
+                    $isStaticValue = \false;
                 }
-                $value = var_export($value, true);
+                $value = var_export($value, \true);
             } elseif (!\is_scalar($value)) {
                 throw new InvalidArgumentException(sprintf('Cache key "%s" has non-serializable "%s" value.', $key, get_debug_type($value)));
             } else {
-                $value = var_export($value, true);
+                $value = var_export($value, \true);
             }
-
             if (!$isStaticValue) {
                 $value = str_replace("\n", "\n    ", $value);
                 $value = "static function () {\n    return {$value};\n}";
             }
             $hash = hash('md5', $value);
-
             if (null === $id = $dumpedMap[$hash] ?? null) {
                 $id = $dumpedMap[$hash] = \count($dumpedMap);
                 $dumpedValues .= "{$id} => {$value},\n";
             }
-
-            $dump .= var_export($key, true)." => {$id},\n";
+            $dump .= var_export($key, \true) . " => {$id},\n";
         }
-
         $dump .= "\n], [\n\n{$dumpedValues}\n]];\n";
-
-        $tmpFile = uniqid($this->file, true);
-
+        $tmpFile = uniqid($this->file, \true);
         file_put_contents($tmpFile, $dump);
         @chmod($tmpFile, 0666 & ~umask());
         unset($serialized, $value, $dump);
-
         @rename($tmpFile, $this->file);
         unset(self::$valuesCache[$this->file]);
-
         $this->initialize();
-
         return $preload;
     }
-
     /**
      * Load the cache file.
      */
@@ -390,44 +333,38 @@ EOF;
             $values = self::$valuesCache[$this->file];
         } elseif (!is_file($this->file)) {
             $this->keys = $this->values = [];
-
             return;
         } else {
             $values = self::$valuesCache[$this->file] = (include $this->file) ?: [[], []];
         }
-
         if (2 !== \count($values) || !isset($values[0], $values[1])) {
             $this->keys = $this->values = [];
         } else {
             [$this->keys, $this->values] = $values;
         }
     }
-
     private function generateItems(array $keys): \Generator
     {
         $f = self::$createCacheItem;
         $fallbackKeys = [];
-
         foreach ($keys as $key) {
             if (isset($this->keys[$key])) {
                 $value = $this->values[$this->keys[$key]];
-
                 if ('N;' === $value) {
-                    yield $key => $f($key, null, true);
+                    yield $key => $f($key, null, \true);
                 } elseif ($value instanceof \Closure) {
                     try {
-                        yield $key => $f($key, $value(), true);
+                        yield $key => $f($key, $value(), \true);
                     } catch (\Throwable $e) {
-                        yield $key => $f($key, null, false);
+                        yield $key => $f($key, null, \false);
                     }
                 } else {
-                    yield $key => $f($key, $value, true);
+                    yield $key => $f($key, $value, \true);
                 }
             } else {
                 $fallbackKeys[] = $key;
             }
         }
-
         if ($fallbackKeys) {
             yield from $this->pool->getItems($fallbackKeys);
         }

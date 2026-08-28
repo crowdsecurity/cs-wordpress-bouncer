@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Filesystem\Exception;
+namespace CrowdSec\Vendor\Symfony\Component\Filesystem\Exception;
 
 /**
  * Exception class thrown when a file couldn't be found.
@@ -28,7 +27,6 @@ class FileNotFoundException extends IOException
                 $message = sprintf('File "%s" could not be found.', $path);
             }
         }
-
         parent::__construct($message, $code, $previous, $path);
     }
 }

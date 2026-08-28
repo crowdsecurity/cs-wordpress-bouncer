@@ -1,14 +1,13 @@
 <?php
 
-namespace IPLib\Range;
+namespace CrowdSec\Vendor\IPLib\Range;
 
-use IPLib\Address\AddressInterface;
-use IPLib\Address\IPv4;
-use IPLib\Address\IPv6;
-use IPLib\Address\Type as AddressType;
-use IPLib\Factory;
+use CrowdSec\Vendor\IPLib\Address\AddressInterface;
+use CrowdSec\Vendor\IPLib\Address\IPv4;
+use CrowdSec\Vendor\IPLib\Address\IPv6;
+use CrowdSec\Vendor\IPLib\Address\Type as AddressType;
+use CrowdSec\Vendor\IPLib\Factory;
 use OutOfBoundsException;
-
 /**
  * Base class for range classes.
  */
@@ -36,7 +35,7 @@ abstract class AbstractRange implements RangeInterface
                         $reservedRanges = IPv6::getReservedRanges();
                         break;
                     default:
-                        throw new \Exception('@todo'); // @codeCoverageIgnore
+                        throw new \Exception('@todo');
                 }
                 $rangeType = null;
                 foreach ($reservedRanges as $reservedRange) {
@@ -48,10 +47,8 @@ abstract class AbstractRange implements RangeInterface
                 $this->rangeType = $rangeType === null ? $defaultType : $rangeType;
             }
         }
-
-        return $this->rangeType === false ? null : $this->rangeType;
+        return $this->rangeType === \false ? null : $this->rangeType;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -62,7 +59,6 @@ abstract class AbstractRange implements RangeInterface
         if (!is_int($n)) {
             return null;
         }
-
         $address = null;
         if ($n >= 0) {
             $start = Factory::parseAddressString($this->getComparableStartString());
@@ -71,14 +67,11 @@ abstract class AbstractRange implements RangeInterface
             $end = Factory::parseAddressString($this->getComparableEndString());
             $address = $end->getAddressAtOffset($n + 1);
         }
-
         if ($address === null) {
             return null;
         }
-
         return $this->contains($address) ? $address : null;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -86,21 +79,19 @@ abstract class AbstractRange implements RangeInterface
      */
     public function contains(AddressInterface $address)
     {
-        $result = false;
+        $result = \false;
         if ($address->getAddressType() === $this->getAddressType()) {
             $cmp = $address->getComparableString();
             $from = $this->getComparableStartString();
             if ($cmp >= $from) {
                 $to = $this->getComparableEndString();
                 if ($cmp <= $to) {
-                    $result = true;
+                    $result = \true;
                 }
             }
         }
-
         return $result;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -108,7 +99,7 @@ abstract class AbstractRange implements RangeInterface
      */
     public function containsRange(RangeInterface $range)
     {
-        $result = false;
+        $result = \false;
         if ($range->getAddressType() === $this->getAddressType()) {
             $myStart = $this->getComparableStartString();
             $itsStart = $range->getComparableStartString();
@@ -116,27 +107,23 @@ abstract class AbstractRange implements RangeInterface
                 $myEnd = $this->getComparableEndString();
                 $itsEnd = $range->getComparableEndString();
                 if ($itsEnd <= $myEnd) {
-                    $result = true;
+                    $result = \true;
                 }
             }
         }
-
         return $result;
     }
-
     /**
      * {@inheritdoc}
      *
      * @see \IPLib\Range\RangeInterface::split()
      */
-    public function split($networkPrefix, $forceSubnet = false)
+    public function split($networkPrefix, $forceSubnet = \false)
     {
         $networkPrefix = (int) $networkPrefix;
         $myNetworkPrefix = $this->getNetworkPrefix();
         if ($networkPrefix === $myNetworkPrefix) {
-            return array(
-                $forceSubnet ? $this->asSubnet() : $this,
-            );
+            return array($forceSubnet ? $this->asSubnet() : $this);
         }
         if ($networkPrefix < $myNetworkPrefix) {
             throw new OutOfBoundsException("The value of the \$networkPrefix parameter can't be smaller than the network prefix of the range ({$myNetworkPrefix})");
@@ -153,7 +140,7 @@ abstract class AbstractRange implements RangeInterface
         }
         $delta = $one->shift($networkPrefix - $maxPrefix);
         $result = array();
-        while (true) {
+        while (\true) {
             $range = Subnet::parseString("{$startIp}/{$networkPrefix}");
             if (!$forceSubnet && $this instanceof Pattern) {
                 $range = $range->asPattern() ?: $range;
@@ -164,7 +151,6 @@ abstract class AbstractRange implements RangeInterface
                 break;
             }
         }
-
         return $result;
     }
 }

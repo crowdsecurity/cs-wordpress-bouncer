@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,11 +9,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Monolog\Formatter;
+namespace CrowdSec\Vendor\Monolog\Formatter;
 
 use DateTimeInterface;
-
 /**
  * Format a log message into an Elasticsearch record
  *
@@ -24,12 +23,10 @@ class ElasticsearchFormatter extends NormalizerFormatter
      * @var string Elasticsearch index name
      */
     protected $index;
-
     /**
      * @var string Elasticsearch record type
      */
     protected $type;
-
     /**
      * @param string $index Elasticsearch index name
      * @param string $type  Elasticsearch record type
@@ -38,21 +35,17 @@ class ElasticsearchFormatter extends NormalizerFormatter
     {
         // Elasticsearch requires an ISO 8601 format date with optional millisecond precision.
         parent::__construct(DateTimeInterface::ISO8601);
-
         $this->index = $index;
         $this->type = $type;
     }
-
     /**
      * {@inheritDoc}
      */
     public function format(array $record)
     {
         $record = parent::format($record);
-
         return $this->getDocument($record);
     }
-
     /**
      * Getter index
      *
@@ -62,7 +55,6 @@ class ElasticsearchFormatter extends NormalizerFormatter
     {
         return $this->index;
     }
-
     /**
      * Getter type
      *
@@ -72,7 +64,6 @@ class ElasticsearchFormatter extends NormalizerFormatter
     {
         return $this->type;
     }
-
     /**
      * Convert a log message into an Elasticsearch record
      *
@@ -83,7 +74,6 @@ class ElasticsearchFormatter extends NormalizerFormatter
     {
         $record['_index'] = $this->index;
         $record['_type'] = $this->type;
-
         return $record;
     }
 }

@@ -1,13 +1,12 @@
 <?php
 
-namespace IPLib\Range;
+namespace CrowdSec\Vendor\IPLib\Range;
 
-use IPLib\Address\AddressInterface;
-use IPLib\Address\IPv4;
-use IPLib\Address\IPv6;
-use IPLib\Address\Type as AddressType;
-use IPLib\ParseStringFlag;
-
+use CrowdSec\Vendor\IPLib\Address\AddressInterface;
+use CrowdSec\Vendor\IPLib\Address\IPv4;
+use CrowdSec\Vendor\IPLib\Address\IPv6;
+use CrowdSec\Vendor\IPLib\Address\Type as AddressType;
+use CrowdSec\Vendor\IPLib\ParseStringFlag;
 /**
  * Represents an address range in pattern format (only ending asterisks are supported).
  *
@@ -22,21 +21,18 @@ class Pattern extends AbstractRange
      * @var \IPLib\Address\AddressInterface
      */
     protected $fromAddress;
-
     /**
      * Final address of the range.
      *
      * @var \IPLib\Address\AddressInterface
      */
     protected $toAddress;
-
     /**
      * Number of ending asterisks.
      *
      * @var int
      */
     protected $asterisksCount;
-
     /**
      * The type of the range of this IP range.
      *
@@ -45,7 +41,6 @@ class Pattern extends AbstractRange
      * @since 1.5.0
      */
     protected $rangeType;
-
     /**
      * Initializes the instance.
      *
@@ -59,7 +54,6 @@ class Pattern extends AbstractRange
         $this->toAddress = $toAddress;
         $this->asterisksCount = $asterisksCount;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -69,7 +63,6 @@ class Pattern extends AbstractRange
     {
         return $this->toString();
     }
-
     /**
      * @deprecated since 1.17.0: use the parseString() method instead.
      * For upgrading:
@@ -83,11 +76,10 @@ class Pattern extends AbstractRange
      * @see \IPLib\Range\Pattern::parseString()
      * @since 1.10.0 added the $supportNonDecimalIPv4 argument
      */
-    public static function fromString($range, $supportNonDecimalIPv4 = false)
+    public static function fromString($range, $supportNonDecimalIPv4 = \false)
     {
         return static::parseString($range, ParseStringFlag::MAY_INCLUDE_PORT | ParseStringFlag::MAY_INCLUDE_ZONEID | ($supportNonDecimalIPv4 ? ParseStringFlag::IPV4_MAYBE_NON_DECIMAL : 0));
     }
-
     /**
      * Try get the range instance starting from its string representation.
      *
@@ -101,7 +93,7 @@ class Pattern extends AbstractRange
      */
     public static function parseString($range, $flags = 0)
     {
-        if (!is_string($range) || strpos($range, '*') === false) {
+        if (!is_string($range) || strpos($range, '*') === \false) {
             return null;
         }
         if ($range === '*.*.*.*') {
@@ -111,7 +103,7 @@ class Pattern extends AbstractRange
             return new static(IPv6::parseString('::'), IPv6::parseString('ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff'), 8);
         }
         $matches = null;
-        if (strpos($range, '.') !== false && preg_match('/^[^*]+((?:\.\*)+)$/', $range, $matches)) {
+        if (strpos($range, '.') !== \false && preg_match('/^[^*]+((?:\.\*)+)$/', $range, $matches)) {
             $asterisksCount = strlen($matches[1]) >> 1;
             if ($asterisksCount > 0) {
                 $missingDots = 3 - substr_count($range, '.');
@@ -127,10 +119,9 @@ class Pattern extends AbstractRange
             $fixedBytes = array_slice($fromAddress->getBytes(), 0, -$asterisksCount);
             $otherBytes = array_fill(0, $asterisksCount, 255);
             $toAddress = IPv4::fromBytes(array_merge($fixedBytes, $otherBytes));
-
             return new static($fromAddress, $toAddress, $asterisksCount);
         }
-        if (strpos($range, ':') !== false && preg_match('/^[^*]+((?::\*)+)$/', $range, $matches)) {
+        if (strpos($range, ':') !== \false && preg_match('/^[^*]+((?::\*)+)$/', $range, $matches)) {
             $asterisksCount = strlen($matches[1]) >> 1;
             $fromAddress = IPv6::parseString(str_replace('*', '0', $range));
             if ($fromAddress === null) {
@@ -139,33 +130,30 @@ class Pattern extends AbstractRange
             $fixedWords = array_slice($fromAddress->getWords(), 0, -$asterisksCount);
             $otherWords = array_fill(0, $asterisksCount, 0xffff);
             $toAddress = IPv6::fromWords(array_merge($fixedWords, $otherWords));
-
             return new static($fromAddress, $toAddress, $asterisksCount);
         }
-
         return null;
     }
-
     /**
      * {@inheritdoc}
      *
      * @see \IPLib\Range\RangeInterface::toString()
      */
-    public function toString($long = false)
+    public function toString($long = \false)
     {
         if ($this->asterisksCount === 0) {
             return $this->fromAddress->toString($long);
         }
-        switch (true) {
-            case $this->fromAddress instanceof \IPLib\Address\IPv4:
+        switch (\true) {
+            case $this->fromAddress instanceof \CrowdSec\Vendor\IPLib\Address\IPv4:
                 $chunks = explode('.', $this->fromAddress->toString());
                 $chunks = array_slice($chunks, 0, -$this->asterisksCount);
                 $chunks = array_pad($chunks, 4, '*');
                 $result = implode('.', $chunks);
                 break;
-            case $this->fromAddress instanceof \IPLib\Address\IPv6:
+            case $this->fromAddress instanceof \CrowdSec\Vendor\IPLib\Address\IPv6:
                 if ($long) {
-                    $chunks = explode(':', $this->fromAddress->toString(true));
+                    $chunks = explode(':', $this->fromAddress->toString(\true));
                     $chunks = array_slice($chunks, 0, -$this->asterisksCount);
                     $chunks = array_pad($chunks, 8, '*');
                     $result = implode(':', $chunks);
@@ -176,17 +164,15 @@ class Pattern extends AbstractRange
                     $bytes = array_slice($bytes, 0, -$this->asterisksCount * 2);
                     $bytes = array_pad($bytes, 16, 1);
                     $address = IPv6::fromBytes($bytes);
-                    $before = substr($address->toString(false), 0, -strlen(':101') * $this->asterisksCount);
+                    $before = substr($address->toString(\false), 0, -strlen(':101') * $this->asterisksCount);
                     $result = $before . str_repeat(':*', $this->asterisksCount);
                 }
                 break;
             default:
-                throw new \Exception('@todo'); // @codeCoverageIgnore
+                throw new \Exception('@todo');
         }
-
         return $result;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -196,7 +182,6 @@ class Pattern extends AbstractRange
     {
         return $this->fromAddress->getAddressType();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -206,7 +191,6 @@ class Pattern extends AbstractRange
     {
         return $this->fromAddress;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -216,7 +200,6 @@ class Pattern extends AbstractRange
     {
         return $this->toAddress;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -226,7 +209,6 @@ class Pattern extends AbstractRange
     {
         return $this->fromAddress->getComparableString();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -236,7 +218,6 @@ class Pattern extends AbstractRange
     {
         return $this->toAddress->getComparableString();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -247,7 +228,6 @@ class Pattern extends AbstractRange
     {
         return new Subnet($this->getStartAddress(), $this->getEndAddress(), $this->getNetworkPrefix());
     }
-
     /**
      * {@inheritdoc}
      *
@@ -257,7 +237,6 @@ class Pattern extends AbstractRange
     {
         return $this;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -279,10 +258,8 @@ class Pattern extends AbstractRange
                 $bytes = array_pad(array_fill(0, 4 - $this->asterisksCount, 255), 4, 0);
                 break;
         }
-
         return IPv4::fromBytes($bytes);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -292,7 +269,6 @@ class Pattern extends AbstractRange
     {
         return $this->asterisksCount === 0 ? array($this->getStartAddress()->getReverseDNSLookupName()) : $this->asSubnet()->getReverseDNSLookupName();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -303,10 +279,8 @@ class Pattern extends AbstractRange
         $fromAddress = $this->fromAddress;
         $maxPrefix = $fromAddress::getNumberOfBits();
         $prefix = $this->getNetworkPrefix();
-
-        return pow(2, ($maxPrefix - $prefix));
+        return pow(2, $maxPrefix - $prefix);
     }
-
     /**
      * {@inheritdoc}
      *

@@ -1,16 +1,14 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler;
 
-namespace CrowdSec\Common\Client\RequestHandler;
-
-use CrowdSec\Common\Client\ClientException;
-use CrowdSec\Common\Client\HttpMessage\AppSecRequest;
-use CrowdSec\Common\Client\HttpMessage\Request;
-use CrowdSec\Common\Client\HttpMessage\Response;
-use CrowdSec\Common\Client\TimeoutException;
-use CrowdSec\Common\Constants;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\ClientException;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\AppSecRequest;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Request;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Response;
+use CrowdSec\Vendor\CrowdSec\Common\Client\TimeoutException;
+use CrowdSec\Vendor\CrowdSec\Common\Constants;
 /**
  * Curl request handler.
  *
@@ -30,13 +28,10 @@ class Curl extends AbstractRequestHandler
     public function handle(Request $request): Response
     {
         $handle = curl_init();
-
         $curlOptions = $this->createOptions($request);
         curl_setopt_array($handle, $curlOptions);
-
         $response = $this->exec($handle);
-
-        if (false === $response) {
+        if (\false === $response) {
             $errorCode = $this->errno($handle);
             $errorMessage = $this->error($handle);
             if (\CURLE_OPERATION_TIMEOUTED === $errorCode) {
@@ -44,17 +39,13 @@ class Curl extends AbstractRequestHandler
             }
             throw new ClientException('Unexpected CURL call failure: ' . $errorMessage, 500);
         }
-
         $statusCode = $this->getResponseHttpCode($handle);
         if (empty($statusCode)) {
             throw new ClientException('Unexpected empty response http code');
         }
-
         curl_close($handle);
-
         return new Response((string) $response, $statusCode);
     }
-
     /**
      * @codeCoverageIgnore
      */
@@ -62,7 +53,6 @@ class Curl extends AbstractRequestHandler
     {
         return curl_errno($handle);
     }
-
     /**
      * @codeCoverageIgnore
      */
@@ -70,7 +60,6 @@ class Curl extends AbstractRequestHandler
     {
         return curl_error($handle);
     }
-
     /**
      * @codeCoverageIgnore
      *
@@ -80,7 +69,6 @@ class Curl extends AbstractRequestHandler
     {
         return curl_exec($handle);
     }
-
     /**
      * @codeCoverageIgnore
      */
@@ -88,7 +76,6 @@ class Curl extends AbstractRequestHandler
     {
         return curl_getinfo($handle, \CURLINFO_HTTP_CODE);
     }
-
     /**
      * Retrieve Curl options.
      *
@@ -101,15 +88,10 @@ class Curl extends AbstractRequestHandler
         $url = $request->getUri();
         $parameters = $request->getParams();
         $rawBody = $request instanceof AppSecRequest ? $request->getRawBody() : '';
-        $options = [
-            \CURLOPT_HEADER => false,
-            \CURLOPT_RETURNTRANSFER => true,
-            \CURLOPT_ENCODING => '',
-        ];
+        $options = [\CURLOPT_HEADER => \false, \CURLOPT_RETURNTRANSFER => \true, \CURLOPT_ENCODING => ''];
         if (isset($headers['User-Agent'])) {
             $options[\CURLOPT_USERAGENT] = $headers['User-Agent'];
         }
-
         $options[\CURLOPT_HTTPHEADER] = [];
         foreach ($headers as $key => $values) {
             foreach (\is_array($values) ? $values : [$values] as $value) {
@@ -120,48 +102,41 @@ class Curl extends AbstractRequestHandler
         $options += $this->handleSSL($request);
         $options += $this->handleTimeout($request);
         $options += $this->handleMethod($method, $url, $parameters, $rawBody);
-
         return $options;
     }
-
     private function getConnectTimeoutOption(Request $request): int
     {
         return $request instanceof AppSecRequest ? \CURLOPT_CONNECTTIMEOUT_MS : \CURLOPT_CONNECTTIMEOUT;
     }
-
     private function getTimeoutOption(Request $request): int
     {
         return $request instanceof AppSecRequest ? \CURLOPT_TIMEOUT_MS : \CURLOPT_TIMEOUT;
     }
-
     private function handleMethod(string $method, string $url, array $parameters = [], string $rawBody = ''): array
     {
         $result = [];
         if ('POST' === strtoupper($method)) {
-            $result[\CURLOPT_POST] = true;
+            $result[\CURLOPT_POST] = \true;
             $result[\CURLOPT_CUSTOMREQUEST] = 'POST';
             $result[\CURLOPT_POSTFIELDS] = $rawBody ?: json_encode($parameters);
         } elseif ('GET' === strtoupper($method)) {
-            $result[\CURLOPT_POST] = false;
+            $result[\CURLOPT_POST] = \false;
             $result[\CURLOPT_CUSTOMREQUEST] = 'GET';
-            $result[\CURLOPT_HTTPGET] = true;
-
+            $result[\CURLOPT_HTTPGET] = \true;
             if (!empty($parameters)) {
                 $url .= strpos($url, '?') ? '&' : '?';
                 $url .= http_build_query($parameters);
             }
         } elseif ('DELETE' === strtoupper($method)) {
-            $result[\CURLOPT_POST] = false;
+            $result[\CURLOPT_POST] = \false;
             $result[\CURLOPT_CUSTOMREQUEST] = 'DELETE';
         }
         $result[\CURLOPT_URL] = $url;
-
         return $result;
     }
-
     private function handleSSL(Request $request): array
     {
-        $result = [\CURLOPT_SSL_VERIFYPEER => false];
+        $result = [\CURLOPT_SSL_VERIFYPEER => \false];
         if ($request instanceof AppSecRequest) {
             /**
              * AppSec does not currently support TLS authentication.
@@ -170,10 +145,9 @@ class Curl extends AbstractRequestHandler
              */
             return $result;
         }
-
         $authType = $this->getConfig('auth_type');
         if ($authType && Constants::AUTH_TLS === $authType) {
-            $verifyPeer = $this->getConfig('tls_verify_peer') ?? true;
+            $verifyPeer = $this->getConfig('tls_verify_peer') ?? \true;
             $result[\CURLOPT_SSL_VERIFYPEER] = $verifyPeer;
             // The --cert option
             $result[\CURLOPT_SSLCERT] = $this->getConfig('tls_cert_path') ?? '';
@@ -184,10 +158,8 @@ class Curl extends AbstractRequestHandler
                 $result[\CURLOPT_CAINFO] = $this->getConfig('tls_ca_cert_path') ?? '';
             }
         }
-
         return $result;
     }
-
     private function handleTimeout(Request $request): array
     {
         $result = [];
@@ -210,7 +182,6 @@ class Curl extends AbstractRequestHandler
              */
             $result[$this->getConnectTimeoutOption($request)] = $connectTimeout;
         }
-
         return $result;
     }
 }

@@ -6,8 +6,8 @@ require_once __DIR__.'/bounce-current-ip.php';
 
 use CrowdSecWordPressBouncer\Constants;
 use CrowdSecWordPressBouncer\Bouncer;
-use CrowdSecBouncer\BouncerException;
-use Psr\Cache\CacheException;
+use CrowdSec\Vendor\CrowdSecBouncer\BouncerException;
+use CrowdSec\Vendor\Psr\Cache\CacheException;
 
 define("ALREADY_BOUNCED_WITH_STANDALONE", true);
 // If there is any technical problem while bouncing, don't block the user.

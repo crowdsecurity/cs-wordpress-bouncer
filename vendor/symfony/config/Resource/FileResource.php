@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Config\Resource;
+namespace CrowdSec\Vendor\Symfony\Component\Config\Resource;
 
 /**
  * FileResource represents a resource stored on the filesystem.
@@ -26,7 +25,6 @@ class FileResource implements SelfCheckingResourceInterface
      * @var string|false
      */
     private $resource;
-
     /**
      * @param string $resource The file path to the resource
      *
@@ -34,18 +32,15 @@ class FileResource implements SelfCheckingResourceInterface
      */
     public function __construct(string $resource)
     {
-        $this->resource = realpath($resource) ?: (file_exists($resource) ? $resource : false);
-
-        if (false === $this->resource) {
+        $this->resource = realpath($resource) ?: (file_exists($resource) ? $resource : \false);
+        if (\false === $this->resource) {
             throw new \InvalidArgumentException(sprintf('The file "%s" does not exist.', $resource));
         }
     }
-
     public function __toString(): string
     {
         return $this->resource;
     }
-
     /**
      * Returns the canonicalized, absolute path to the resource.
      */
@@ -53,12 +48,11 @@ class FileResource implements SelfCheckingResourceInterface
     {
         return $this->resource;
     }
-
     /**
      * {@inheritdoc}
      */
     public function isFresh(int $timestamp): bool
     {
-        return false !== ($filemtime = @filemtime($this->resource)) && $filemtime <= $timestamp;
+        return \false !== ($filemtime = @filemtime($this->resource)) && $filemtime <= $timestamp;
     }
 }
