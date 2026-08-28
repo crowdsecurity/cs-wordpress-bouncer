@@ -1,13 +1,17 @@
 {
-    "name": "symfony/uid",
+    "name": "symfony\/uid",
     "type": "library",
     "description": "Provides an object-oriented API to generate and represent UIDs",
-    "keywords": ["uid", "uuid", "ulid"],
-    "homepage": "https://symfony.com",
+    "keywords": [
+        "uid",
+        "uuid",
+        "ulid"
+    ],
+    "homepage": "https:\/\/symfony.com",
     "license": "MIT",
     "authors": [
         {
-            "name": "Grégoire Pineau",
+            "name": "Gr\u00e9goire Pineau",
             "email": "lyrixx@lyrixx.info"
         },
         {
@@ -16,20 +20,22 @@
         },
         {
             "name": "Symfony Community",
-            "homepage": "https://symfony.com/contributors"
+            "homepage": "https:\/\/symfony.com\/contributors"
         }
     ],
     "require": {
         "php": ">=7.2.5",
-        "symfony/polyfill-uuid": "^1.15"
+        "symfony\/polyfill-uuid": "^1.15"
     },
     "require-dev": {
-        "symfony/console": "^4.4|^5.0|^6.0"
+        "symfony\/console": "^4.4|^5.0|^6.0"
     },
     "autoload": {
-        "psr-4": { "Symfony\\Component\\Uid\\": "" },
+        "psr-4": {
+            "CrowdSec\\Vendor\\Symfony\\Component\\Uid\\": ""
+        },
         "exclude-from-classmap": [
-            "/Tests/"
+            "\/Tests\/"
         ]
     },
     "minimum-stability": "dev"

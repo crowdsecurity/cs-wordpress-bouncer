@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Traits;
 
-namespace Symfony\Component\Cache\Traits;
-
-use Symfony\Component\Cache\Exception\CacheException;
-
+use CrowdSec\Vendor\Symfony\Component\Cache\Exception\CacheException;
 /**
  * @author Nicolas Grekas <p@tchwork.com>
  * @author Rob Frawley 2nd <rmf@src.run>
@@ -22,22 +20,18 @@ use Symfony\Component\Cache\Exception\CacheException;
 trait FilesystemTrait
 {
     use FilesystemCommonTrait;
-
     private $marshaller;
-
     /**
      * @return bool
      */
     public function prune()
     {
         $time = time();
-        $pruned = true;
-
+        $pruned = \true;
         foreach ($this->scanHashDir($this->directory) as $file) {
             if (!$h = @fopen($file, 'r')) {
                 continue;
             }
-
             if (($expiresAt = (int) fgets($h)) && $time >= $expiresAt) {
                 fclose($h);
                 $pruned = (@unlink($file) || !file_exists($file)) && $pruned;
@@ -45,10 +39,8 @@ trait FilesystemTrait
                 fclose($h);
             }
         }
-
         return $pruned;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -56,7 +48,6 @@ trait FilesystemTrait
     {
         $values = [];
         $now = time();
-
         foreach ($ids as $id) {
             $file = $this->getFile($id);
             if (!is_file($file) || !$h = @fopen($file, 'r')) {
@@ -74,51 +65,42 @@ trait FilesystemTrait
                 }
             }
         }
-
         return $values;
     }
-
     /**
      * {@inheritdoc}
      */
     protected function doHave(string $id)
     {
         $file = $this->getFile($id);
-
         return is_file($file) && (@filemtime($file) > time() || $this->doFetch([$id]));
     }
-
     /**
      * {@inheritdoc}
      */
     protected function doSave(array $values, int $lifetime)
     {
-        $expiresAt = $lifetime ? (time() + $lifetime) : 0;
+        $expiresAt = $lifetime ? time() + $lifetime : 0;
         $values = $this->marshaller->marshall($values, $failed);
-
         foreach ($values as $id => $value) {
-            if (!$this->write($this->getFile($id, true), $expiresAt."\n".rawurlencode($id)."\n".$value, $expiresAt)) {
+            if (!$this->write($this->getFile($id, \true), $expiresAt . "\n" . rawurlencode($id) . "\n" . $value, $expiresAt)) {
                 $failed[] = $id;
             }
         }
-
         if ($failed && !is_writable($this->directory)) {
             throw new CacheException(sprintf('Cache directory is not writable (%s).', $this->directory));
         }
-
         return $failed;
     }
-
     private function getFileKey(string $file): string
     {
         if (!$h = @fopen($file, 'r')) {
             return '';
         }
-
-        fgets($h); // expiry
+        fgets($h);
+        // expiry
         $encodedKey = fgets($h);
         fclose($h);
-
         return rawurldecode(rtrim($encodedKey));
     }
 }

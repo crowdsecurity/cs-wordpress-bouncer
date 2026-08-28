@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,14 +9,12 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Monolog\Handler;
 
-namespace Monolog\Handler;
-
-use Monolog\Logger;
-use Monolog\Utils;
-use Monolog\Formatter\NormalizerFormatter;
-use Monolog\Formatter\FormatterInterface;
-
+use CrowdSec\Vendor\Monolog\Logger;
+use CrowdSec\Vendor\Monolog\Utils;
+use CrowdSec\Vendor\Monolog\Formatter\NormalizerFormatter;
+use CrowdSec\Vendor\Monolog\Formatter\FormatterInterface;
 /**
  * Class to record a log on a NewRelic application.
  * Enabling New Relic High Security mode may prevent capture of useful information.
@@ -33,14 +32,12 @@ class NewRelicHandler extends AbstractProcessingHandler
      * @var ?string
      */
     protected $appName;
-
     /**
      * Name of the current transaction
      *
      * @var ?string
      */
     protected $transactionName;
-
     /**
      * Some context and extra data is passed into the handler as arrays of values. Do we send them as is
      * (useful if we are using the API), or explode them for display on the NewRelic RPM website?
@@ -48,7 +45,6 @@ class NewRelicHandler extends AbstractProcessingHandler
      * @var bool
      */
     protected $explodeArrays;
-
     /**
      * {@inheritDoc}
      *
@@ -56,20 +52,13 @@ class NewRelicHandler extends AbstractProcessingHandler
      * @param bool        $explodeArrays
      * @param string|null $transactionName
      */
-    public function __construct(
-        $level = Logger::ERROR,
-        bool $bubble = true,
-        ?string $appName = null,
-        bool $explodeArrays = false,
-        ?string $transactionName = null
-    ) {
+    public function __construct($level = Logger::ERROR, bool $bubble = \true, ?string $appName = null, bool $explodeArrays = \false, ?string $transactionName = null)
+    {
         parent::__construct($level, $bubble);
-
-        $this->appName       = $appName;
+        $this->appName = $appName;
         $this->explodeArrays = $explodeArrays;
         $this->transactionName = $transactionName;
     }
-
     /**
      * {@inheritDoc}
      */
@@ -78,23 +67,19 @@ class NewRelicHandler extends AbstractProcessingHandler
         if (!$this->isNewRelicEnabled()) {
             throw new MissingExtensionException('The newrelic PHP extension is required to use the NewRelicHandler');
         }
-
         if ($appName = $this->getAppName($record['context'])) {
             $this->setNewRelicAppName($appName);
         }
-
         if ($transactionName = $this->getTransactionName($record['context'])) {
             $this->setNewRelicTransactionName($transactionName);
             unset($record['formatted']['context']['transaction_name']);
         }
-
         if (isset($record['context']['exception']) && $record['context']['exception'] instanceof \Throwable) {
             newrelic_notice_error($record['message'], $record['context']['exception']);
             unset($record['formatted']['context']['exception']);
         } else {
             newrelic_notice_error($record['message']);
         }
-
         if (isset($record['formatted']['context']) && is_array($record['formatted']['context'])) {
             foreach ($record['formatted']['context'] as $key => $parameter) {
                 if (is_array($parameter) && $this->explodeArrays) {
@@ -106,7 +91,6 @@ class NewRelicHandler extends AbstractProcessingHandler
                 }
             }
         }
-
         if (isset($record['formatted']['extra']) && is_array($record['formatted']['extra'])) {
             foreach ($record['formatted']['extra'] as $key => $parameter) {
                 if (is_array($parameter) && $this->explodeArrays) {
@@ -119,7 +103,6 @@ class NewRelicHandler extends AbstractProcessingHandler
             }
         }
     }
-
     /**
      * Checks whether the NewRelic extension is enabled in the system.
      *
@@ -129,7 +112,6 @@ class NewRelicHandler extends AbstractProcessingHandler
     {
         return extension_loaded('newrelic');
     }
-
     /**
      * Returns the appname where this log should be sent. Each log can override the default appname, set in this
      * handler's constructor, by providing the appname in it's context.
@@ -141,10 +123,8 @@ class NewRelicHandler extends AbstractProcessingHandler
         if (isset($context['appname'])) {
             return $context['appname'];
         }
-
         return $this->appName;
     }
-
     /**
      * Returns the name of the current transaction. Each log can override the default transaction name, set in this
      * handler's constructor, by providing the transaction_name in it's context
@@ -156,10 +136,8 @@ class NewRelicHandler extends AbstractProcessingHandler
         if (isset($context['transaction_name'])) {
             return $context['transaction_name'];
         }
-
         return $this->transactionName;
     }
-
     /**
      * Sets the NewRelic application that should receive this log.
      */
@@ -167,7 +145,6 @@ class NewRelicHandler extends AbstractProcessingHandler
     {
         newrelic_set_appname($appName);
     }
-
     /**
      * Overwrites the name of the current transaction
      */
@@ -175,7 +152,6 @@ class NewRelicHandler extends AbstractProcessingHandler
     {
         newrelic_name_transaction($transactionName);
     }
-
     /**
      * @param string $key
      * @param mixed  $value
@@ -185,10 +161,9 @@ class NewRelicHandler extends AbstractProcessingHandler
         if (null === $value || is_scalar($value)) {
             newrelic_add_custom_parameter($key, $value);
         } else {
-            newrelic_add_custom_parameter($key, Utils::jsonEncode($value, null, true));
+            newrelic_add_custom_parameter($key, Utils::jsonEncode($value, null, \true));
         }
     }
-
     /**
      * {@inheritDoc}
      */

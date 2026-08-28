@@ -1,6 +1,6 @@
 <?php
 
-namespace IPLib;
+namespace CrowdSec\Vendor\IPLib;
 
 /**
  * Flags for the parseString() methods.
@@ -15,14 +15,12 @@ class ParseStringFlag
      * @var int
      */
     const MAY_INCLUDE_PORT = 1;
-
     /**
      * Use this flag if the input string may include a zone ID.
      *
      * @var int
      */
     const MAY_INCLUDE_ZONEID = 2;
-
     /**
      * Use this flag if IPv4 addresses may be in decimal/octal/hexadecimal format.
      * This notation is accepted by the implementation of inet_aton and inet_addr of the libc implementation of GNU, Windows and Mac (but not Musl), but not by inet_pton and ip2long.
@@ -35,7 +33,6 @@ class ParseStringFlag
      * @example 123456789 => 7.91.205.21
      */
     const IPV4_MAYBE_NON_DECIMAL = 4;
-
     /**
      * Use this flag if IPv4 subnet ranges may be in compact form.
      *
@@ -47,7 +44,6 @@ class ParseStringFlag
      * @var int
      */
     const IPV4SUBNET_MAYBE_COMPACT = 8;
-
     /**
      * Use this flag if IPv4 addresses may be in non quad-dotted notation.
      * This notation is accepted by the implementation of inet_aton and inet_addr of the libc implementation of GNU, Windows and Mac (but not Musl), but not by inet_pton and ip2long.
@@ -64,7 +60,6 @@ class ParseStringFlag
      * @see http://git.musl-libc.org/cgit/musl/tree/src/network/inet_aton.c?h=v1.2.2
      */
     const IPV4ADDRESS_MAYBE_NON_QUAD_DOTTED = 16;
-
     /**
      * Use this flag if you want to accept parsing IPv4/IPv6 addresses in Reverse DNS Lookup Address format.
      *

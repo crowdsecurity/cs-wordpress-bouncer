@@ -1,15 +1,13 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage;
 
-namespace CrowdSec\RemediationEngine\CacheStorage;
-
-use CrowdSec\RemediationEngine\Configuration\Cache\Memcached as MemcachedCacheConfig;
-use Psr\Cache\CacheItemInterface;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\Cache\Adapter\MemcachedAdapter;
-use Symfony\Component\Config\Definition\Processor;
-
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Configuration\Cache\Memcached as MemcachedCacheConfig;
+use CrowdSec\Vendor\Psr\Cache\CacheItemInterface;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Adapter\MemcachedAdapter;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Processor;
 class Memcached extends AbstractCache
 {
     /**
@@ -37,7 +35,6 @@ class Memcached extends AbstractCache
         }
         parent::__construct($this->configs, $adapter, $logger);
     }
-
     /**
      * @throws CacheStorageException
      */
@@ -49,10 +46,8 @@ class Memcached extends AbstractCache
         } finally {
             $this->unsetCustomErrorHandler();
         }
-
         return $cleared;
     }
-
     /**
      * @throws CacheStorageException
      */
@@ -64,10 +59,8 @@ class Memcached extends AbstractCache
         } finally {
             $this->unsetCustomErrorHandler();
         }
-
         return $result;
     }
-
     /**
      * Process and validate input configurations.
      */
@@ -77,7 +70,6 @@ class Memcached extends AbstractCache
         $processor = new Processor();
         $this->configs = $processor->processConfiguration($configuration, [$configuration->cleanConfigs($configs)]);
     }
-
     /**
      * @throws CacheStorageException
      */
@@ -89,10 +81,8 @@ class Memcached extends AbstractCache
         } finally {
             $this->unsetCustomErrorHandler();
         }
-
         return $item;
     }
-
     /**
      * When Memcached connection fail, it throws an unhandled warning.
      * To catch this warning as a clean exception we have to temporarily change the error handler.
@@ -104,11 +94,10 @@ class Memcached extends AbstractCache
     private function setCustomErrorHandler(): void
     {
         set_error_handler(function ($errno, $errstr) {
-            $message = "Memcached error. (Error level: $errno) Original error was: $errstr";
+            $message = "Memcached error. (Error level: {$errno}) Original error was: {$errstr}";
             throw new CacheStorageException($message);
         });
     }
-
     /**
      * When the selected cache adapter is MemcachedAdapter, revert to the previous error handler.
      *

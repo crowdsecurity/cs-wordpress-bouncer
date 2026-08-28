@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSecBouncer;
 
-namespace CrowdSecBouncer;
-
-use CrowdSec\Common\Exception;
-
+use CrowdSec\Vendor\CrowdSec\Common\Exception;
 /**
  * Exception interface for all exceptions thrown by CrowdSec Bouncer.
  *

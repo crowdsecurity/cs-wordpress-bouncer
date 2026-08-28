@@ -1,9 +1,9 @@
 <?php
 
-use CrowdSec\RemediationEngine\CacheStorage\AbstractCache;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage\AbstractCache;
 use CrowdSecWordPressBouncer\Constants;
-use CrowdSecBouncer\BouncerException;
-use CrowdSec\RemediationEngine\Geolocation;
+use CrowdSec\Vendor\CrowdSecBouncer\BouncerException;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Geolocation;
 use CrowdSecWordPressBouncer\Admin\AdminNotice;
 use CrowdSecWordPressBouncer\Bouncer;
 

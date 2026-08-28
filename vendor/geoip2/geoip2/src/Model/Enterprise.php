@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace GeoIp2\Model;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\GeoIp2\Model;
 
 /**
  * Model class for the data returned by GeoIP2 Enterprise database lookups.

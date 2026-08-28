@@ -1,12 +1,11 @@
 <?php
 
-namespace IPLib\Address;
+namespace CrowdSec\Vendor\IPLib\Address;
 
-use IPLib\ParseStringFlag;
-use IPLib\Range\RangeInterface;
-use IPLib\Range\Subnet;
-use IPLib\Range\Type as RangeType;
-
+use CrowdSec\Vendor\IPLib\ParseStringFlag;
+use CrowdSec\Vendor\IPLib\Range\RangeInterface;
+use CrowdSec\Vendor\IPLib\Range\Subnet;
+use CrowdSec\Vendor\IPLib\Range\Type as RangeType;
 /**
  * An IPv6 address.
  */
@@ -20,7 +19,6 @@ class IPv6 implements AddressInterface
      * @example '0000:0000:0000:0000:0000:0000:0000:0001'
      */
     protected $longAddress;
-
     /**
      * The long string representation of the address.
      *
@@ -29,35 +27,30 @@ class IPv6 implements AddressInterface
      * @example '::1'
      */
     protected $shortAddress;
-
     /**
      * The byte list of the IP address.
      *
      * @var int[]|null
      */
     protected $bytes;
-
     /**
      * The word list of the IP address.
      *
      * @var int[]|null
      */
     protected $words;
-
     /**
      * The type of the range of this IP address.
      *
      * @var int|null
      */
     protected $rangeType;
-
     /**
      * An array containing RFC designated address ranges.
      *
      * @var array|null
      */
     private static $reservedRanges;
-
     /**
      * Initializes the instance.
      *
@@ -71,7 +64,6 @@ class IPv6 implements AddressInterface
         $this->words = null;
         $this->rangeType = null;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -81,7 +73,6 @@ class IPv6 implements AddressInterface
     {
         return $this->toString();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -91,7 +82,6 @@ class IPv6 implements AddressInterface
     {
         return 128;
     }
-
     /**
      * @deprecated since 1.17.0: use the parseString() method instead.
      * For upgrading:
@@ -108,11 +98,10 @@ class IPv6 implements AddressInterface
      * @since 1.1.0 added the $mayIncludePort argument
      * @since 1.3.0 added the $mayIncludeZoneID argument
      */
-    public static function fromString($address, $mayIncludePort = true, $mayIncludeZoneID = true)
+    public static function fromString($address, $mayIncludePort = \true, $mayIncludeZoneID = \true)
     {
         return static::parseString($address, 0 | ($mayIncludePort ? ParseStringFlag::MAY_INCLUDE_PORT : 0) | ($mayIncludeZoneID ? ParseStringFlag::MAY_INCLUDE_ZONEID : 0));
     }
-
     /**
      * Parse a string and returns an IPv6 instance if the string is valid, or null otherwise.
      *
@@ -142,7 +131,7 @@ class IPv6 implements AddressInterface
             }
         }
         $result = null;
-        if (is_string($address) && strpos($address, ':') !== false && strpos($address, ':::') === false) {
+        if (is_string($address) && strpos($address, ':') !== \false && strpos($address, ':::') === \false) {
             if ($flags & ParseStringFlag::MAY_INCLUDE_PORT && $address[0] === '[' && preg_match('/^\[(.+)]:\d+$/', $address, $matches)) {
                 $address = $matches[1];
             }
@@ -163,14 +152,14 @@ class IPv6 implements AddressInterface
                     }
                 }
             } else {
-                if (strpos($address, '::') === false) {
+                if (strpos($address, '::') === \false) {
                     $chunks = explode(':', $address);
                 } else {
                     $chunks = array();
                     $parts = explode('::', $address);
                     if (count($parts) === 2) {
-                        $before = ($parts[0] === '') ? array() : explode(':', $parts[0]);
-                        $after = ($parts[1] === '') ? array() : explode(':', $parts[1]);
+                        $before = $parts[0] === '' ? array() : explode(':', $parts[0]);
+                        $after = $parts[1] === '' ? array() : explode(':', $parts[1]);
                         $missing = 8 - count($before) - count($after);
                         if ($missing >= 0) {
                             $chunks = $before;
@@ -182,31 +171,20 @@ class IPv6 implements AddressInterface
                     }
                 }
                 if (count($chunks) === 8) {
-                    $nums = array_map(
-                        function ($chunk) {
-                            return preg_match('/^[0-9A-Fa-f]{1,4}$/', $chunk) ? hexdec($chunk) : false;
-                        },
-                        $chunks
-                    );
-                    if (!in_array(false, $nums, true)) {
-                        $longAddress = implode(
-                            ':',
-                            array_map(
-                                function ($num) {
-                                    return sprintf('%04x', $num);
-                                },
-                                $nums
-                            )
-                        );
+                    $nums = array_map(function ($chunk) {
+                        return preg_match('/^[0-9A-Fa-f]{1,4}$/', $chunk) ? hexdec($chunk) : \false;
+                    }, $chunks);
+                    if (!in_array(\false, $nums, \true)) {
+                        $longAddress = implode(':', array_map(function ($num) {
+                            return sprintf('%04x', $num);
+                        }, $nums));
                         $result = new static($longAddress);
                     }
                 }
             }
         }
-
         return $result;
     }
-
     /**
      * Parse an array of bytes and returns an IPv6 instance if the array is valid, or null otherwise.
      *
@@ -235,10 +213,8 @@ class IPv6 implements AddressInterface
                 $result = new static($address);
             }
         }
-
         return $result;
     }
-
     /**
      * Parse an array of words and returns an IPv6 instance if the array is valid, or null otherwise.
      *
@@ -264,16 +240,14 @@ class IPv6 implements AddressInterface
                 $result = new static(implode(':', $chunks));
             }
         }
-
         return $result;
     }
-
     /**
      * {@inheritdoc}
      *
      * @see \IPLib\Address\AddressInterface::toString()
      */
-    public function toString($long = false)
+    public function toString($long = \false)
     {
         if ($long) {
             $result = $this->longAddress;
@@ -283,12 +257,9 @@ class IPv6 implements AddressInterface
                     $lastBytes = array_slice($this->getBytes(), -4);
                     $this->shortAddress = '::ffff:' . implode('.', $lastBytes);
                 } else {
-                    $chunks = array_map(
-                        function ($word) {
-                            return dechex($word);
-                        },
-                        $this->getWords()
-                    );
+                    $chunks = array_map(function ($word) {
+                        return dechex($word);
+                    }, $this->getWords());
                     $shortAddress = implode(':', $chunks);
                     $matches = null;
                     for ($i = 8; $i > 1; $i--) {
@@ -303,10 +274,8 @@ class IPv6 implements AddressInterface
             }
             $result = $this->shortAddress;
         }
-
         return $result;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -322,10 +291,8 @@ class IPv6 implements AddressInterface
             }
             $this->bytes = $bytes;
         }
-
         return $this->bytes;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -337,10 +304,8 @@ class IPv6 implements AddressInterface
         foreach ($this->getBytes() as $byte) {
             $parts[] = sprintf('%08b', $byte);
         }
-
         return implode('', $parts);
     }
-
     /**
      * Get the word list of the IP address.
      *
@@ -349,17 +314,12 @@ class IPv6 implements AddressInterface
     public function getWords()
     {
         if ($this->words === null) {
-            $this->words = array_map(
-                function ($chunk) {
-                    return hexdec($chunk);
-                },
-                explode(':', $this->longAddress)
-            );
+            $this->words = array_map(function ($chunk) {
+                return hexdec($chunk);
+            }, explode(':', $this->longAddress));
         }
-
         return $this->words;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -369,7 +329,6 @@ class IPv6 implements AddressInterface
     {
         return Type::T_IPv6;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -379,7 +338,6 @@ class IPv6 implements AddressInterface
     {
         return RangeType::T_RESERVED;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -405,36 +363,6 @@ class IPv6 implements AddressInterface
                 'fe80::/10' => array(RangeType::T_LINKLOCAL_UNICAST),
                 // RFC 4291
                 'ff00::/8' => array(RangeType::T_MULTICAST),
-                // RFC 4291
-                //'::/8' => array(RangeType::T_RESERVED),
-                // RFC 4048
-                //'200::/7' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'400::/6' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'800::/5' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'1000::/4' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'4000::/3' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'6000::/3' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'8000::/3' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'a000::/3' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'c000::/3' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'e000::/4' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'f000::/5' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'f800::/6' => array(RangeType::T_RESERVED),
-                // RFC 4291
-                //'fe00::/9' => array(RangeType::T_RESERVED),
-                // RFC 3879
-                //'fec0::/10' => array(RangeType::T_RESERVED),
             ) as $range => $data) {
                 $exceptions = array();
                 if (isset($data[1])) {
@@ -446,10 +374,8 @@ class IPv6 implements AddressInterface
             }
             self::$reservedRanges = $reservedRanges;
         }
-
         return self::$reservedRanges;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -472,10 +398,8 @@ class IPv6 implements AddressInterface
                 $this->rangeType = $rangeType === null ? static::getDefaultReservedRangeType() : $rangeType;
             }
         }
-
         return $this->rangeType;
     }
-
     /**
      * Create an IPv4 representation of this address (if possible, otherwise returns null).
      *
@@ -491,10 +415,8 @@ class IPv6 implements AddressInterface
             // IPv4-mapped IPv6 addresses
             return IPv4::fromBytes(array_slice($this->getBytes(), -4));
         }
-
         return null;
     }
-
     /**
      * Render this IPv6 address in the "mixed" IPv6 (first 12 bytes) + IPv4 (last 4 bytes) mixed syntax.
      *
@@ -511,17 +433,15 @@ class IPv6 implements AddressInterface
      * @see https://tools.ietf.org/html/rfc4291#section-2.2 point 3.
      * @since 1.9.0
      */
-    public function toMixedIPv6IPv4String($ipV6Long = false, $ipV4Long = false)
+    public function toMixedIPv6IPv4String($ipV6Long = \false, $ipV4Long = \false)
     {
         $myBytes = $this->getBytes();
         $ipv6Bytes = array_merge(array_slice($myBytes, 0, 12), array(0xff, 0xff, 0xff, 0xff));
         $ipv6String = static::fromBytes($ipv6Bytes)->toString($ipV6Long);
         $ipv4Bytes = array_slice($myBytes, 12, 4);
         $ipv4String = IPv4::fromBytes($ipv4Bytes)->toString($ipV4Long);
-
         return preg_replace('/((ffff:ffff)|(\d+(\.\d+){3}))$/i', $ipv4String, $ipv6String);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -531,7 +451,6 @@ class IPv6 implements AddressInterface
     {
         return $this->longAddress;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -541,7 +460,6 @@ class IPv6 implements AddressInterface
     {
         return $range->contains($this);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -552,7 +470,6 @@ class IPv6 implements AddressInterface
         if (!is_int($n)) {
             return null;
         }
-
         $boundary = 0x10000;
         $mod = $n;
         $words = $this->getWords();
@@ -562,17 +479,13 @@ class IPv6 implements AddressInterface
             if ($tmp < 0) {
                 $tmp += $boundary;
             }
-
             $words[$i] = $tmp;
         }
-
         if ($mod !== 0) {
             return null;
         }
-
         return static::fromWords($words);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -582,7 +495,6 @@ class IPv6 implements AddressInterface
     {
         return $this->getAddressAtOffset(1);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -592,7 +504,6 @@ class IPv6 implements AddressInterface
     {
         return $this->getAddressAtOffset(-1);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -600,12 +511,8 @@ class IPv6 implements AddressInterface
      */
     public function getReverseDNSLookupName()
     {
-        return implode(
-            '.',
-            array_reverse(str_split(str_replace(':', '', $this->toString(true)), 1))
-        ) . '.ip6.arpa';
+        return implode('.', array_reverse(str_split(str_replace(':', '', $this->toString(\true)), 1))) . '.ip6.arpa';
     }
-
     /**
      * {@inheritdoc}
      *
@@ -629,10 +536,8 @@ class IPv6 implements AddressInterface
             $paddedBits = substr($paddedBits, $absBits) . $pad;
         }
         $bytes = array_map('bindec', str_split($paddedBits, 16));
-
         return static::fromWords($bytes);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -649,9 +554,9 @@ class IPv6 implements AddressInterface
         $carry = 0;
         for ($index = 7; $index >= 0; $index--) {
             $word = $myWords[$index] + $otherWords[$index] + $carry;
-            if ($word > 0xFFFF) {
+            if ($word > 0xffff) {
                 $carry = $word >> 16;
-                $word &= 0xFFFF;
+                $word &= 0xffff;
             } else {
                 $carry = 0;
             }
@@ -660,7 +565,6 @@ class IPv6 implements AddressInterface
         if ($carry !== 0) {
             return null;
         }
-
         return static::fromWords($sum);
     }
 }

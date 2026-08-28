@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,8 +9,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Monolog\Handler;
+namespace CrowdSec\Vendor\Monolog\Handler;
 
 /**
  * Forwards records to multiple handlers suppressing failures of each handler
@@ -30,7 +30,6 @@ class WhatFailureGroupHandler extends GroupHandler
             /** @var Record $record */
             $record = $this->processRecord($record);
         }
-
         foreach ($this->handlers as $handler) {
             try {
                 $handler->handle($record);
@@ -38,10 +37,8 @@ class WhatFailureGroupHandler extends GroupHandler
                 // What failure?
             }
         }
-
-        return false === $this->bubble;
+        return \false === $this->bubble;
     }
-
     /**
      * {@inheritDoc}
      */
@@ -55,7 +52,6 @@ class WhatFailureGroupHandler extends GroupHandler
             /** @var Record[] $records */
             $records = $processed;
         }
-
         foreach ($this->handlers as $handler) {
             try {
                 $handler->handleBatch($records);
@@ -64,7 +60,6 @@ class WhatFailureGroupHandler extends GroupHandler
             }
         }
     }
-
     /**
      * {@inheritDoc}
      */

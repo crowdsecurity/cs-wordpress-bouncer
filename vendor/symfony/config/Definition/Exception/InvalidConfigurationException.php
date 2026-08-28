@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Config\Definition\Exception;
+namespace CrowdSec\Vendor\Symfony\Component\Config\Definition\Exception;
 
 /**
  * A very general exception which can be thrown whenever non of the more specific
@@ -20,28 +19,25 @@ namespace Symfony\Component\Config\Definition\Exception;
 class InvalidConfigurationException extends Exception
 {
     private $path;
-    private $containsHints = false;
-
+    private $containsHints = \false;
     public function setPath(string $path)
     {
         $this->path = $path;
     }
-
     public function getPath()
     {
         return $this->path;
     }
-
     /**
      * Adds extra information that is suffixed to the original exception message.
      */
     public function addHint(string $hint)
     {
         if (!$this->containsHints) {
-            $this->message .= "\nHint: ".$hint;
-            $this->containsHints = true;
+            $this->message .= "\nHint: " . $hint;
+            $this->containsHints = \true;
         } else {
-            $this->message .= ', '.$hint;
+            $this->message .= ', ' . $hint;
         }
     }
 }

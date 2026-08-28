@@ -19,5 +19,9 @@
 *.pem
 composer.json
 composer.lock
+scoper.inc.php
+bin/
 .distignore
 .gitignore
+php-scoper.phar
+build/

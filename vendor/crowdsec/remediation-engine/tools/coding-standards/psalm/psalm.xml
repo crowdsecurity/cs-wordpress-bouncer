@@ -16,32 +16,32 @@
     <issueHandlers>
         <InvalidThrow>
             <errorLevel type="suppress">
-                <referencedClass name="Psr\Cache\InvalidArgumentException"/>
-                <referencedClass name="Psr\Cache\CacheException"/>
+                <referencedClass name="CrowdSec\Vendor\Psr\Cache\InvalidArgumentException"/>
+                <referencedClass name="CrowdSec\Vendor\Psr\Cache\CacheException"/>
             </errorLevel>
         </InvalidThrow>
         <UndefinedDocblockClass>
             <errorLevel type="suppress">
-                <referencedClass name="Predis\ClientInterface"/>
+                <referencedClass name="CrowdSec\Vendor\Predis\ClientInterface"/>
             </errorLevel>
         </UndefinedDocblockClass>
         <UndefinedClass>
             <errorLevel type="info">
-                <referencedClass name="Predis\ClientInterface"/>
-                <referencedClass name="Relay\Relay"/>
+                <referencedClass name="CrowdSec\Vendor\Predis\ClientInterface"/>
+                <referencedClass name="CrowdSec\Vendor\Relay\Relay"/>
             </errorLevel>
         </UndefinedClass>
         <UndefinedInterfaceMethod>
             <errorLevel type="info">
-                <referencedMethod name="Psr\Cache\CacheItemInterface::tag"/>
-                <referencedMethod name="Symfony\Component\Config\Definition\Builder\NodeParentInterface::end"/>
+                <referencedMethod name="CrowdSec\Vendor\Psr\Cache\CacheItemInterface::tag"/>
+                <referencedMethod name="CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\NodeParentInterface::end"/>
             </errorLevel>
         </UndefinedInterfaceMethod>
         <PossiblyUndefinedMethod>
             <errorLevel type="suppress">
-                <referencedMethod name="Symfony\Component\Config\Definition\Builder\NodeDefinition::arrayNode"/>
-                <referencedMethod name="Symfony\Component\Config\Definition\Builder\NodeParentInterface::end"/>
-                <referencedMethod name="Symfony\Component\Config\Definition\Builder\VariableNodeDefinition::arrayNode"/>
+                <referencedMethod name="CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\NodeDefinition::arrayNode"/>
+                <referencedMethod name="CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\NodeParentInterface::end"/>
+                <referencedMethod name="CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\VariableNodeDefinition::arrayNode"/>
             </errorLevel>
         </PossiblyUndefinedMethod>
     </issueHandlers>

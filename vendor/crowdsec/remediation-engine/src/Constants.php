@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine;
 
-namespace CrowdSec\RemediationEngine;
-
-use CrowdSec\Common\Constants as CommonConstants;
-
+use CrowdSec\Vendor\CrowdSec\Common\Constants as CommonConstants;
 /**
  * Main constants of the library are set here.
  *
@@ -77,7 +75,8 @@ class Constants extends CommonConstants
     /**
      * @var int The duration (in seconds) to use to simulate an infinite TTL
      */
-    public const MAX_DURATION = 631152000; // 20 years
+    public const MAX_DURATION = 631152000;
+    // 20 years
     /**
      * @var string The key to get the origin from getIpRemediation
      */
@@ -90,7 +89,6 @@ class Constants extends CommonConstants
      * @var int The default refresh frequency (in seconds)
      */
     public const REFRESH_FREQUENCY = 14400;
-
     /**
      * @var string The key to get the remediation from getIpRemediation
      */

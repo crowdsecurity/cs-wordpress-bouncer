@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSecBouncer;
 
-namespace CrowdSecBouncer;
-
-use CrowdSec\RemediationEngine\Constants as RemConstants;
-
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Constants as RemConstants;
 /**
  * Every constant of the library are set here.
  *

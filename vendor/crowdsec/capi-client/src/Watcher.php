@@ -1,18 +1,16 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\CapiClient;
 
-namespace CrowdSec\CapiClient;
-
-use CrowdSec\CapiClient\Client\AbstractClient;
-use CrowdSec\CapiClient\Client\CapiHandler\CapiHandlerInterface;
-use CrowdSec\CapiClient\Configuration\Watcher as WatcherConfig;
-use CrowdSec\CapiClient\Storage\StorageInterface;
-use CrowdSec\Common\Client\ClientException as CommonClientException;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\Config\Definition\Processor;
-use Symfony\Component\Uid\Uuid;
-
+use CrowdSec\Vendor\CrowdSec\CapiClient\Client\AbstractClient;
+use CrowdSec\Vendor\CrowdSec\CapiClient\Client\CapiHandler\CapiHandlerInterface;
+use CrowdSec\Vendor\CrowdSec\CapiClient\Configuration\Watcher as WatcherConfig;
+use CrowdSec\Vendor\CrowdSec\CapiClient\Storage\StorageInterface;
+use CrowdSec\Vendor\CrowdSec\Common\Client\ClientException as CommonClientException;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Processor;
+use CrowdSec\Vendor\Symfony\Component\Uid\Uuid;
 /**
  * The Watcher Client.
  *
@@ -65,21 +63,14 @@ class Watcher extends AbstractClient
      * @var string|null
      */
     private $token;
-
-    public function __construct(
-        array $configs,
-        StorageInterface $storage,
-        ?CapiHandlerInterface $capiHandler = null,
-        ?LoggerInterface $logger = null
-    ) {
+    public function __construct(array $configs, StorageInterface $storage, ?CapiHandlerInterface $capiHandler = null, ?LoggerInterface $logger = null)
+    {
         $this->configure($configs);
         $this->headers = ['User-Agent' => $this->formatUserAgent($this->configs)];
         $this->storage = $storage;
-        $this->configs['api_url'] =
-            Constants::ENV_PROD === $this->getConfig('env') ? Constants::URL_PROD : Constants::URL_DEV;
+        $this->configs['api_url'] = Constants::ENV_PROD === $this->getConfig('env') ? Constants::URL_PROD : Constants::URL_DEV;
         parent::__construct($this->configs, $capiHandler, $logger);
     }
-
     /**
      * Helper to create well formatted signal array.
      *
@@ -118,12 +109,8 @@ class Watcher extends AbstractClient
     public function buildSignal(array $properties, array $source, array $decisions = [[]]): array
     {
         $createdAt = $this->formatDate($this->validateDateInput($properties['created_at'] ?? null));
-        $startAt = isset($properties['start_at']) ?
-            $this->formatDate($this->validateDateInput($properties['start_at'])) :
-            $createdAt;
-        $stopAt = isset($properties['stop_at']) ?
-            $this->formatDate($this->validateDateInput($properties['stop_at'])) :
-            $createdAt;
+        $startAt = isset($properties['start_at']) ? $this->formatDate($this->validateDateInput($properties['start_at'])) : $createdAt;
+        $stopAt = isset($properties['stop_at']) ? $this->formatDate($this->validateDateInput($properties['stop_at'])) : $createdAt;
         $machineId = $this->storage->retrieveMachineId();
         if (!$machineId) {
             $this->ensureRegister();
@@ -136,70 +123,28 @@ class Watcher extends AbstractClient
         $message = $properties['message'] ?? '';
         $uuid = $properties['uuid'] ?? Uuid::v4()->toRfc4122();
         $context = $properties['context'] ?? [];
-
-        $properties = [
-            'scenario' => $scenario,
-            'scenario_hash' => $scenarioHash,
-            'scenario_version' => $scenarioVersion,
-            'scenario_trust' => $scenarioTrust,
-            'created_at' => $createdAt,
-            'machine_id' => $machineId,
-            'message' => $message,
-            'start_at' => $startAt,
-            'stop_at' => $stopAt,
-            'uuid' => $uuid,
-            'context' => $context,
-        ];
-
+        $properties = ['scenario' => $scenario, 'scenario_hash' => $scenarioHash, 'scenario_version' => $scenarioVersion, 'scenario_trust' => $scenarioTrust, 'created_at' => $createdAt, 'machine_id' => $machineId, 'message' => $message, 'start_at' => $startAt, 'stop_at' => $stopAt, 'uuid' => $uuid, 'context' => $context];
         $sourceScope = $source['scope'] ?? Constants::SCOPE_IP;
         $sourceValue = $source['value'] ?? '';
-
-        $source = [
-            'scope' => $sourceScope,
-            'value' => $sourceValue,
-        ];
-
+        $source = ['scope' => $sourceScope, 'value' => $sourceValue];
         $decisions = $this->formatDecisions($decisions, $scenario, $sourceScope, $sourceValue, $uuid);
-
         try {
             $signal = new Signal($properties, $source, $decisions);
         } catch (\Exception $e) {
             throw new ClientException('Something went wrong while creating signal: ' . $e->getMessage());
         }
-
         return $signal->toArray();
     }
-
     /**
      * Helper to build a generic "ban" signal for some IP
      * To create a more advanced signal structure, use the buildSignal method instead.
      *
      * @throws ClientException
      */
-    public function buildSimpleSignalForIp(
-        string $ip,
-        string $scenario,
-        ?\DateTimeInterface $createdAt,
-        string $message = '',
-        int $duration = Constants::DURATION
-    ): array {
-        return $this->buildSignal(
-            [
-                'scenario' => $scenario,
-                'created_at' => $createdAt,
-                'message' => $message,
-            ],
-            [
-                'value' => $ip,
-            ],
-            [
-                [
-                    'duration' => $duration,
-                ],
-            ]
-        );
+    public function buildSimpleSignalForIp(string $ip, string $scenario, ?\DateTimeInterface $createdAt, string $message = '', int $duration = Constants::DURATION): array
+    {
+        return $this->buildSignal(['scenario' => $scenario, 'created_at' => $createdAt, 'message' => $message], ['value' => $ip], [['duration' => $duration]]);
     }
-
     /**
      * Process an enroll call to CAPI.
      *
@@ -210,17 +155,9 @@ class Watcher extends AbstractClient
     public function enroll(string $name, bool $overwrite, string $enrollKey, array $tags = []): array
     {
         $tags = $this->normalizeTags($tags);
-
-        $params = [
-            'name' => $name,
-            'overwrite' => $overwrite,
-            'attachment_key' => $enrollKey,
-            'tags' => $tags,
-        ];
-
+        $params = ['name' => $name, 'overwrite' => $overwrite, 'attachment_key' => $enrollKey, 'tags' => $tags];
         return $this->manageRequest('POST', Constants::ENROLL_ENDPOINT, $params);
     }
-
     /**
      * Process a decisions stream call to CAPI.
      *
@@ -232,7 +169,6 @@ class Watcher extends AbstractClient
     {
         return $this->manageRequest('GET', Constants::DECISIONS_STREAM_ENDPOINT);
     }
-
     /**
      * Process a signals call to CAPI.
      *
@@ -244,17 +180,14 @@ class Watcher extends AbstractClient
     {
         return $this->manageRequest('POST', Constants::SIGNALS_ENDPOINT, $signals);
     }
-
     /**
      * Check if two indexed arrays are equals.
      */
     private function areEquals(array $arrayOne, array $arrayTwo): bool
     {
         $countOne = count($arrayOne);
-
         return $countOne === count($arrayTwo) && $countOne === count(array_intersect($arrayOne, $arrayTwo));
     }
-
     /**
      * Create a simple metrics array.
      *
@@ -266,27 +199,8 @@ class Watcher extends AbstractClient
     {
         $userAgentPart = explode('/', $this->headers['User-Agent'], 2);
         $metrics = $this->getConfig('metrics');
-
-        return [
-            'bouncers' => [
-                [
-                    'last_pull' => $metrics['bouncer']['last_pull'] ?? $this->formatDate(null),
-                    'custom_name' => $metrics['bouncer']['custom_name'] ?? $userAgentPart[0],
-                    'name' => self::BOUNCER_NAME,
-                    'version' => $metrics['bouncer']['version'] ?? $userAgentPart[1],
-                ],
-            ],
-            'machines' => [
-                [
-                    'last_update' => $metrics['machine']['last_update'] ?? $this->formatDate(null),
-                    'name' => $metrics['machine']['name'] ?? $userAgentPart[0],
-                    'last_push' => $metrics['machine']['last_push'] ?? $this->formatDate(null),
-                    'version' => $metrics['machine']['version'] ?? $userAgentPart[1],
-                ],
-            ],
-        ];
+        return ['bouncers' => [['last_pull' => $metrics['bouncer']['last_pull'] ?? $this->formatDate(null), 'custom_name' => $metrics['bouncer']['custom_name'] ?? $userAgentPart[0], 'name' => self::BOUNCER_NAME, 'version' => $metrics['bouncer']['version'] ?? $userAgentPart[1]]], 'machines' => [['last_update' => $metrics['machine']['last_update'] ?? $this->formatDate(null), 'name' => $metrics['machine']['name'] ?? $userAgentPart[0], 'last_push' => $metrics['machine']['last_push'] ?? $this->formatDate(null), 'version' => $metrics['machine']['version'] ?? $userAgentPart[1]]]];
     }
-
     /**
      * Process and validate input configurations.
      */
@@ -296,7 +210,6 @@ class Watcher extends AbstractClient
         $processor = new Processor();
         $this->configs = $processor->processConfiguration($configuration, [$configuration->cleanConfigs($configs)]);
     }
-
     /**
      * Convert seconds into duration format : XhYmZs (example 86400 => 24h0m0s).
      */
@@ -304,7 +217,6 @@ class Watcher extends AbstractClient
     {
         return sprintf('%dh%dm%ds', intval($seconds / 3600), intval($seconds / 60) % 60, $seconds % 60);
     }
-
     /**
      * Ensure that machine is registered and that we have a token.
      *
@@ -318,7 +230,6 @@ class Watcher extends AbstractClient
             $this->handleLogin();
         }
     }
-
     /**
      * Ensure that machine credentials are ready tu use.
      *
@@ -333,7 +244,6 @@ class Watcher extends AbstractClient
             $this->register();
         }
     }
-
     /**
      * @throws ClientException
      */
@@ -341,7 +251,6 @@ class Watcher extends AbstractClient
     {
         try {
             $date = $date ?: new \DateTime('now', new \DateTimeZone('UTC'));
-
             return $date->format(Constants::DATE_FORMAT);
             // @codeCoverageIgnoreStart
         } catch (\Exception $e) {
@@ -349,63 +258,37 @@ class Watcher extends AbstractClient
             // @codeCoverageIgnoreEnd
         }
     }
-
     /**
      * @throws ClientException
      */
-    private function formatDecisions(
-        array $decisions,
-        string $scenario,
-        string $scope,
-        string $value,
-        string $uuid
-    ): array {
+    private function formatDecisions(array $decisions, string $scenario, string $scope, string $value, string $uuid): array
+    {
         $result = [];
         foreach ($decisions as $decision) {
             if (!\is_array($decision)) {
                 $message = 'Decision must be an array';
-                $this->logger->error($message, [
-                    'type' => 'WATCHER_CLIENT_FORMAT_DECISIONS',
-                ]);
+                $this->logger->error($message, ['type' => 'WATCHER_CLIENT_FORMAT_DECISIONS']);
                 throw new ClientException($message);
             }
             $duration = $decision['duration'] ?? Constants::DURATION;
             if (!\is_int($duration)) {
                 $message = 'Decision duration must be an integer';
-                $this->logger->error($message, [
-                    'type' => 'WATCHER_CLIENT_FORMAT_DECISIONS',
-                ]);
+                $this->logger->error($message, ['type' => 'WATCHER_CLIENT_FORMAT_DECISIONS']);
                 throw new ClientException($message);
             }
-
-            $result[] = [
-                'id' => $decision['id'] ?? 0,
-                'uuid' => $decision['uuid'] ?? $uuid,
-                'duration' => $this->convertSecondsToDuration($duration),
-                'scenario' => $decision['scenario'] ?? $scenario,
-                'origin' => $decision['origin'] ?? Constants::ORIGIN,
-                'scope' => $decision['scope'] ?? $scope,
-                'value' => $decision['value'] ?? $value,
-                'type' => $decision['type'] ?? Constants::REMEDIATION_BAN,
-                'simulated' => $decision['simulated'] ?? false,
-            ];
+            $result[] = ['id' => $decision['id'] ?? 0, 'uuid' => $decision['uuid'] ?? $uuid, 'duration' => $this->convertSecondsToDuration($duration), 'scenario' => $decision['scenario'] ?? $scenario, 'origin' => $decision['origin'] ?? Constants::ORIGIN, 'scope' => $decision['scope'] ?? $scope, 'value' => $decision['value'] ?? $value, 'type' => $decision['type'] ?? Constants::REMEDIATION_BAN, 'simulated' => $decision['simulated'] ?? \false];
         }
-
         return $result;
     }
-
     /**
      * Format User-Agent header. <PHP CAPI client prefix>_<custom suffix>/<vX.Y.Z>.
      */
     private function formatUserAgent(array $configs = []): string
     {
         $userAgentSuffix = !empty($configs['user_agent_suffix']) ? '_' . $configs['user_agent_suffix'] : '';
-        $userAgentVersion =
-            !empty($configs['user_agent_version']) ? $configs['user_agent_version'] : Constants::VERSION;
-
+        $userAgentVersion = !empty($configs['user_agent_version']) ? $configs['user_agent_version'] : Constants::VERSION;
         return Constants::USER_AGENT_PREFIX . $userAgentSuffix . '/' . $userAgentVersion;
     }
-
     /**
      * Generate a random machine_id.
      *
@@ -414,13 +297,8 @@ class Watcher extends AbstractClient
     private function generateMachineId(array $configs = []): string
     {
         $prefix = !empty($configs['machine_id_prefix']) ? $configs['machine_id_prefix'] : '';
-
-        return $prefix . $this->generateRandomString(
-            Constants::MACHINE_ID_LENGTH - strlen($prefix),
-            self::LOWERS . self::DIGITS
-        );
+        return $prefix . $this->generateRandomString(Constants::MACHINE_ID_LENGTH - strlen($prefix), self::LOWERS . self::DIGITS);
     }
-
     /**
      * Generate a random password.
      *
@@ -430,7 +308,6 @@ class Watcher extends AbstractClient
     {
         return $this->generateRandomString(Constants::PASSWORD_LENGTH, self::UPPERS . self::LOWERS . self::DIGITS);
     }
-
     /**
      * Generate a cryptographically secure random string.
      *
@@ -450,10 +327,8 @@ class Watcher extends AbstractClient
         for ($i = 0; $i < $length; ++$i) {
             $res .= $chars[random_int(0, $chLen - 1)];
         }
-
         return $res;
     }
-
     /**
      * Retrieve a fresh token from login.
      *
@@ -462,14 +337,10 @@ class Watcher extends AbstractClient
     private function handleLogin(): void
     {
         $loginResponse = $this->login();
-
         $this->token = $loginResponse['token'] ?? null;
         if (!$this->token) {
             $message = 'Login response does not contain required token.';
-            $this->logger->error($message, [
-                'type' => 'WATCHER_CLIENT_HANDLE_LOGIN',
-                'response' => $loginResponse,
-            ]);
+            $this->logger->error($message, ['type' => 'WATCHER_CLIENT_HANDLE_LOGIN', 'response' => $loginResponse]);
             throw new ClientException($message, 401);
         }
         $this->storage->storeToken($this->token);
@@ -478,16 +349,9 @@ class Watcher extends AbstractClient
         try {
             $this->pushMetrics();
         } catch (\Exception $e) {
-            $this->logger->info(
-                'Push metrics failed. Will try again on next login.',
-                [
-                    'type' => 'WATCHER_CLIENT_PUSH_METRICS_FAILED',
-                    'error' => $e->getMessage(),
-                ]
-            );
+            $this->logger->info('Push metrics failed. Will try again on next login.', ['type' => 'WATCHER_CLIENT_PUSH_METRICS_FAILED', 'error' => $e->getMessage()]);
         }
     }
-
     /**
      * Handle required token (JWT) in header for next CAPI calls.
      *
@@ -500,10 +364,8 @@ class Watcher extends AbstractClient
             $this->logger->error($message, ['type' => 'WATCHER_CLIENT_HANDLE_TOKEN']);
             throw new ClientException('Token is required.', 401);
         }
-
         return ['Authorization' => sprintf('Bearer %s', $this->token)];
     }
-
     /**
      * Process a login call to CAPI.
      *
@@ -514,45 +376,28 @@ class Watcher extends AbstractClient
     private function login(): array
     {
         try {
-            return $this->request(
-                'POST',
-                Constants::LOGIN_ENDPOINT,
-                [
-                    'password' => $this->password,
-                    'machine_id' => $this->machineId,
-                    'scenarios' => $this->getConfig('scenarios'), ],
-                $this->headers
-            );
+            return $this->request('POST', Constants::LOGIN_ENDPOINT, ['password' => $this->password, 'machine_id' => $this->machineId, 'scenarios' => $this->getConfig('scenarios')], $this->headers);
         } catch (CommonClientException $e) {
             throw new ClientException('Error during login: ' . $e->getMessage(), $e->getCode(), $e);
         }
     }
-
     /**
      * Make a request and manage retry attempts (login and register errors).
      *
      * @throws ClientException
      */
-    private function manageRequest(
-        string $method,
-        string $endpoint,
-        array $parameters = []
-    ): array {
-        $this->logger->debug('Now processing a watcher request', [
-            'type' => 'WATCHER_REQUEST',
-            'method' => $method,
-            'endpoint' => $endpoint,
-            'parameters' => $parameters,
-        ]);
+    private function manageRequest(string $method, string $endpoint, array $parameters = []): array
+    {
+        $this->logger->debug('Now processing a watcher request', ['type' => 'WATCHER_REQUEST', 'method' => $method, 'endpoint' => $endpoint, 'parameters' => $parameters]);
         $this->ensureAuth();
         $loginRetry = 0;
         $lastMessage = '';
         $response = [];
-        $retry = false;
+        $retry = \false;
         do {
             try {
                 if ($retry) {
-                    $retry = false;
+                    $retry = \false;
                     $this->handleLogin();
                 }
                 $headers = array_merge($this->headers, $this->handleTokenHeader());
@@ -565,32 +410,22 @@ class Watcher extends AbstractClient
                  * In this case only, we try to log in again.
                  */
                 if (401 !== $code) {
-                    $this->logger->error($message, [
-                        'type' => 'WATCHER_REQUEST_ERROR',
-                        'code' => $code,
-                    ]);
+                    $this->logger->error($message, ['type' => 'WATCHER_REQUEST_ERROR', 'code' => $code]);
                     throw new ClientException('Error during request: ' . $message, $code, $e);
                 }
-                $this->logger->info($message, [
-                    'type' => 'WATCHER_REQUEST_LOGIN_RETRY',
-                    'code' => $code,
-                ]);
+                $this->logger->info($message, ['type' => 'WATCHER_REQUEST_LOGIN_RETRY', 'code' => $code]);
                 ++$loginRetry;
-                $retry = true;
+                $retry = \true;
                 $lastMessage = $e->getMessage();
             }
-        } while ($retry && ($loginRetry <= Constants::LOGIN_RETRY));
+        } while ($retry && $loginRetry <= Constants::LOGIN_RETRY);
         if ($loginRetry > Constants::LOGIN_RETRY) {
-            $message = "Could not login after $loginRetry attempts. Last error was: $lastMessage";
-            $this->logger->error($message, [
-                'type' => 'WATCHER_REQUEST_TOO_MANY_ATTEMPTS',
-            ]);
+            $message = "Could not login after {$loginRetry} attempts. Last error was: {$lastMessage}";
+            $this->logger->error($message, ['type' => 'WATCHER_REQUEST_TOO_MANY_ATTEMPTS']);
             throw new ClientException($message);
         }
-
         return $response;
     }
-
     /**
      * Validate tags and and returns an indexed array unique.
      *
@@ -610,10 +445,8 @@ class Watcher extends AbstractClient
                 throw new ClientException($message, 500);
             }
         }
-
         return array_values(array_unique($tags));
     }
-
     /**
      * Push metrics about enrolled machines and bouncers.
      *
@@ -627,16 +460,8 @@ class Watcher extends AbstractClient
         $metrics = $this->buildSimpleMetrics();
         $headers = array_merge($this->headers, $this->handleTokenHeader());
         $result = $this->request('POST', Constants::METRICS_ENDPOINT, $metrics, $headers);
-
-        $this->logger->debug(
-            'Push metrics result.',
-            [
-                'type' => 'WATCHER_CLIENT_PUSH_METRICS_RESULT',
-                'result' => $result,
-            ]
-        );
+        $this->logger->debug('Push metrics result.', ['type' => 'WATCHER_CLIENT_PUSH_METRICS_RESULT', 'result' => $result]);
     }
-
     /**
      * Generate and store new machine_id/password pair.
      *
@@ -649,7 +474,6 @@ class Watcher extends AbstractClient
         $this->storage->storeMachineId($this->machineId);
         $this->storage->storePassword($this->password);
     }
-
     /**
      * Process a register call to CAPI.
      *
@@ -661,21 +485,14 @@ class Watcher extends AbstractClient
     {
         $registerRetry = 0;
         $lastMessage = '';
-        $retry = false;
+        $retry = \false;
         do {
             try {
                 if ($retry) {
-                    $retry = false;
+                    $retry = \false;
                     $this->refreshCredentials();
                 }
-                $this->request(
-                    'POST',
-                    Constants::REGISTER_ENDPOINT,
-                    [
-                        'password' => $this->password,
-                        'machine_id' => $this->machineId, ],
-                    $this->headers
-                );
+                $this->request('POST', Constants::REGISTER_ENDPOINT, ['password' => $this->password, 'machine_id' => $this->machineId], $this->headers);
             } catch (CommonClientException $e) {
                 $message = $e->getMessage();
                 $code = $e->getCode();
@@ -684,78 +501,62 @@ class Watcher extends AbstractClient
                  * In this case only, we try to register again with new credentials.
                  */
                 if (500 !== $code) {
-                    $this->logger->error($message, [
-                        'type' => 'WATCHER_REGISTER_ERROR',
-                        'code' => $code,
-                    ]);
+                    $this->logger->error($message, ['type' => 'WATCHER_REGISTER_ERROR', 'code' => $code]);
                     throw new ClientException('Error during register: ' . $message, $code, $e);
                 }
-                $this->logger->info($message, [
-                    'type' => 'WATCHER_REGISTER_RETRY',
-                    'code' => $code,
-                ]);
+                $this->logger->info($message, ['type' => 'WATCHER_REGISTER_RETRY', 'code' => $code]);
                 ++$registerRetry;
-                $retry = true;
+                $retry = \true;
                 $lastMessage = $e->getMessage();
             }
-        } while ($retry && ($registerRetry <= Constants::REGISTER_RETRY));
+        } while ($retry && $registerRetry <= Constants::REGISTER_RETRY);
         if ($registerRetry > Constants::REGISTER_RETRY) {
-            $message = "Could not register after $registerRetry attempts. Last error was: $lastMessage";
+            $message = "Could not register after {$registerRetry} attempts. Last error was: {$lastMessage}";
             $this->logger->error($message, ['type' => 'WATCHER_REGISTER_TOO_MANY_ATTEMPTS']);
             throw new ClientException($message);
         }
     }
-
     /**
      * Check if we should log in (handle token and scenarios).
      */
     private function shouldLogin(): bool
     {
         if (!$this->token) {
-            return true;
+            return \true;
         }
-
         // Verify that we have stored scenarios and that the match with current scenarios
         $storedScenarios = $this->storage->retrieveScenarios();
         if (!$storedScenarios) {
-            return true;
+            return \true;
         }
         $configScenarios = $this->getConfig('scenarios');
-
         return !$this->areEquals($storedScenarios, $configScenarios ?: []);
     }
-
     /**
      * Check if we should refresh machine_id/password pair.
      */
     private function shouldRefreshCredentials(?string $machineId, ?string $password, array $configs): bool
     {
         if (!$machineId || !$password) {
-            return true;
+            return \true;
         }
         $prefix = !empty($configs['machine_id_prefix']) ? $configs['machine_id_prefix'] : null;
         // Verify that current machine_id starts with configured prefix
         if ($prefix) {
             return 0 !== substr_compare($machineId, $prefix, 0, strlen($prefix));
         }
-
-        return false;
+        return \false;
     }
-
     /**
      * @throws ClientException
      */
     private function validateDateInput($input): ?\DateTimeInterface
     {
-        if (!\is_null($input) && !($input instanceof \DateTimeInterface)) {
+        if (!\is_null($input) && !$input instanceof \DateTimeInterface) {
             $message = 'Date input must be null or implement DateTimeInterface';
-            $this->logger->error($message, [
-                'type' => 'WATCHER_CLIENT_VALIDATE_DATE',
-            ]);
-
+            $this->logger->error($message, ['type' => 'WATCHER_CLIENT_VALIDATE_DATE']);
             throw new ClientException($message);
         }
-
         return $input;
     }
 }

@@ -1,5 +1,5 @@
 {
-    "name": "crowdsec/capi-client",
+    "name": "crowdsec\/capi-client",
     "description": "The official PHP client for the CrowdSec Central API (CAPI)",
     "type": "library",
     "license": "MIT",
@@ -20,30 +20,30 @@
         },
         {
             "name": "Julien Loizelet",
-            "homepage": "https://github.com/julienloizelet/",
+            "homepage": "https:\/\/github.com\/julienloizelet\/",
             "role": "Developer"
         }
     ],
     "autoload": {
         "psr-4": {
-            "CrowdSec\\CapiClient\\": "src/"
+            "CrowdSec\\Vendor\\CrowdSec\\CapiClient\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "CrowdSec\\CapiClient\\Tests\\": "tests/"
+            "CrowdSec\\Vendor\\CrowdSec\\CapiClient\\Tests\\": "tests\/"
         }
     },
     "require": {
         "php": "^7.2.5 || ^8.0",
-        "crowdsec/common": "^3.0.0",
+        "crowdsec\/common": "^3.0.0",
         "ext-json": "*",
-        "symfony/config": "^4.4.44 || ^5.4.11 || ^6.0.11 || ^7.2.0",
-        "symfony/uid": "^5.4.19 || ^6.2.5 || ^7.2.0"
+        "symfony\/config": "^4.4.44 || ^5.4.11 || ^6.0.11 || ^7.2.0",
+        "symfony\/uid": "^5.4.19 || ^6.2.5 || ^7.2.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^8.5.30 || ^9.3",
-        "mikey179/vfsstream": "^1.6.11",
+        "phpunit\/phpunit": "^8.5.30 || ^9.3",
+        "mikey179\/vfsstream": "^1.6.11",
         "ext-curl": "*"
     },
     "suggest": {

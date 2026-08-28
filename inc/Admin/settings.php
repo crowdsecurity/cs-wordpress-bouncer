@@ -1,6 +1,6 @@
 <?php
 use CrowdSecWordPressBouncer\Constants;
-use CrowdSec\LapiClient\Constants as LapiConstants;
+use CrowdSec\Vendor\CrowdSec\LapiClient\Constants as LapiConstants;
 use CrowdSecWordPressBouncer\Admin\AdminNotice;
 
 
@@ -71,7 +71,7 @@ function adminSettings()
             add_settings_error('Local API URL', 'crowdsec_error', 'Local API URL: Can not be empty. Default value used: ' . $default);
             $input = $default;
         }
-        $baasUrl = \CrowdSecBouncer\Constants::BAAS_URL;
+        $baasUrl = \CrowdSec\Vendor\CrowdSecBouncer\Constants::BAAS_URL;
         if( 0 === strpos($input, $baasUrl)) {
             $message = __("You have just defined a \"Block As A Service\" URL (url starting with $baasUrl).");
             $message .= '<br><b>Please note the following: </b><ul>';

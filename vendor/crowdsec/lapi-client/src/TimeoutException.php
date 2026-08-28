@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace CrowdSec\LapiClient;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\LapiClient;
 
 /**
  * Exception for timeout exceptions thrown by CrowdSec LAPI Client.

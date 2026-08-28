@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace CrowdSec\Common;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common;
 
 /**
  * Main CrowdSec constants.

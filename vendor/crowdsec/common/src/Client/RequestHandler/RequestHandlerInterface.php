@@ -1,14 +1,12 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler;
 
-namespace CrowdSec\Common\Client\RequestHandler;
-
-use CrowdSec\Common\Client\ClientException;
-use CrowdSec\Common\Client\HttpMessage\Request;
-use CrowdSec\Common\Client\HttpMessage\Response;
-use CrowdSec\Common\Client\TimeoutException;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\ClientException;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Request;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Response;
+use CrowdSec\Vendor\CrowdSec\Common\Client\TimeoutException;
 /**
  * Request handler interface.
  *

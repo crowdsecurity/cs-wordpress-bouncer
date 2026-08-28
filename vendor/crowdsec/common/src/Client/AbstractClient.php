@@ -1,18 +1,16 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Client;
 
-namespace CrowdSec\Common\Client;
-
-use CrowdSec\Common\Client\HttpMessage\AppSecRequest;
-use CrowdSec\Common\Client\HttpMessage\Request;
-use CrowdSec\Common\Client\HttpMessage\Response;
-use CrowdSec\Common\Client\RequestHandler\Curl;
-use CrowdSec\Common\Client\RequestHandler\RequestHandlerInterface;
-use Monolog\Handler\NullHandler;
-use Monolog\Logger;
-use Psr\Log\LoggerInterface;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\AppSecRequest;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Request;
+use CrowdSec\Vendor\CrowdSec\Common\Client\HttpMessage\Response;
+use CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler\Curl;
+use CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler\RequestHandlerInterface;
+use CrowdSec\Vendor\Monolog\Handler\NullHandler;
+use CrowdSec\Vendor\Monolog\Logger;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
 /**
  * The low level CrowdSec REST Client.
  *
@@ -53,14 +51,10 @@ abstract class AbstractClient
      * @var string
      */
     private $appSecUrl;
-
-    public function __construct(
-        array $configs,
-        ?RequestHandlerInterface $requestHandler = null,
-        ?LoggerInterface $logger = null
-    ) {
+    public function __construct(array $configs, ?RequestHandlerInterface $requestHandler = null, ?LoggerInterface $logger = null)
+    {
         $this->configs = $configs;
-        $this->requestHandler = ($requestHandler) ?: new Curl($this->configs);
+        $this->requestHandler = $requestHandler ?: new Curl($this->configs);
         $this->url = $this->getConfig('api_url');
         $this->appSecUrl = $this->getConfig('appsec_url');
         if (!$logger) {
@@ -68,89 +62,63 @@ abstract class AbstractClient
             $logger->pushHandler(new NullHandler());
         }
         $this->logger = $logger;
-        $this->logger->debug('Instantiate client', [
-            'type' => 'CLIENT_INIT',
-            'configs' => array_merge($configs, ['api_key' => '***']),
-        ]);
+        $this->logger->debug('Instantiate client', ['type' => 'CLIENT_INIT', 'configs' => array_merge($configs, ['api_key' => '***'])]);
     }
-
     /**
      * Retrieve a config value by name.
      */
     public function getConfig(string $name)
     {
-        return (isset($this->configs[$name])) ? $this->configs[$name] : null;
+        return isset($this->configs[$name]) ? $this->configs[$name] : null;
     }
-
     public function getLogger(): LoggerInterface
     {
         return $this->logger;
     }
-
     public function getRequestHandler(): RequestHandlerInterface
     {
         return $this->requestHandler;
     }
-
     public function getUrl(): string
     {
         return rtrim($this->url, '/') . '/';
     }
-
     public function getAppSecUrl(): string
     {
         return rtrim($this->appSecUrl, '/') . '/';
     }
-
     /**
      * Performs an HTTP request (POST, GET, ...) and returns its response body as an array.
      *
      * @throws ClientException
      */
-    protected function request(
-        string $method,
-        string $endpoint,
-        array $parameters = [],
-        array $headers = []
-    ): array {
+    protected function request(string $method, string $endpoint, array $parameters = [], array $headers = []): array
+    {
         $method = strtoupper($method);
         if (!in_array($method, $this->allowedMethods)) {
-            $message = "Method ($method) is not allowed.";
+            $message = "Method ({$method}) is not allowed.";
             $this->logger->error($message, ['type' => 'CLIENT_REQUEST']);
             throw new ClientException($message);
         }
-
-        $response = $this->sendRequest(
-            new Request($this->getFullUrl($endpoint), $method, $headers, $parameters)
-        );
-
+        $response = $this->sendRequest(new Request($this->getFullUrl($endpoint), $method, $headers, $parameters));
         return $this->formatResponseBody($response);
     }
-
     /**
      * Performs an HTTP request (POST, GET) to AppSec and returns its response body as an array.
      *
      * @throws ClientException
      */
-    protected function requestAppSec(
-        string $method,
-        array $headers = [],
-        string $rawBody = ''
-    ): array {
+    protected function requestAppSec(string $method, array $headers = [], string $rawBody = ''): array
+    {
         $method = strtoupper($method);
         if (!in_array($method, $this->allowedAppSecMethods)) {
-            $message = "Method ($method) is not allowed.";
+            $message = "Method ({$method}) is not allowed.";
             $this->logger->error($message, ['type' => 'CLIENT_APPSEC_REQUEST']);
             throw new ClientException($message);
         }
-
-        $response = $this->sendRequest(
-            new AppSecRequest($this->getAppSecUrl(), $method, $headers, $rawBody)
-        );
-
+        $response = $this->sendRequest(new AppSecRequest($this->getAppSecUrl(), $method, $headers, $rawBody));
         return $this->formatResponseBody($response, ['403']);
     }
-
     /**
      * @throws ClientException
      */
@@ -158,7 +126,6 @@ abstract class AbstractClient
     {
         return $this->requestHandler->handle($request);
     }
-
     /**
      * Verify the response and return an array.
      *
@@ -169,25 +136,22 @@ abstract class AbstractClient
         $statusCode = $response->getStatusCode();
         $body = $response->getJsonBody();
         if ($statusCode < 200 || $statusCode >= 300) {
-            $message = "Unexpected response status code: $statusCode. Body was: " . str_replace("\n", '', $body);
+            $message = "Unexpected response status code: {$statusCode}. Body was: " . str_replace("\n", '', $body);
             if (!in_array($statusCode, $mutedCodes)) {
                 throw new ClientException($message, $statusCode);
             }
         }
         $decoded = [];
         if (!empty($body) && 'null' !== $body) {
-            $decoded = json_decode($response->getJsonBody(), true);
-
+            $decoded = json_decode($response->getJsonBody(), \true);
             if (null === $decoded) {
                 $message = 'Body response is not a valid json';
                 $this->logger->error($message, ['type' => 'CLIENT_FORMAT_RESPONSE']);
                 throw new ClientException($message);
             }
         }
-
         return $decoded;
     }
-
     private function getFullUrl(string $endpoint): string
     {
         return $this->getUrl() . ltrim($endpoint, '/');

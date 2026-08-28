@@ -5,8 +5,8 @@ require_once __DIR__ . '/options-config.php';
 
 use CrowdSecWordPressBouncer\Constants;
 use CrowdSecWordPressBouncer\Bouncer;
-use CrowdSecBouncer\BouncerException;
-use Psr\Cache\CacheException;
+use CrowdSec\Vendor\CrowdSecBouncer\BouncerException;
+use CrowdSec\Vendor\Psr\Cache\CacheException;
 
 function safelyBounceCurrentIp()
 {

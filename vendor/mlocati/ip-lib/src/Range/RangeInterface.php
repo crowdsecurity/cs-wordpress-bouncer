@@ -1,9 +1,8 @@
 <?php
 
-namespace IPLib\Range;
+namespace CrowdSec\Vendor\IPLib\Range;
 
-use IPLib\Address\AddressInterface;
-
+use CrowdSec\Vendor\IPLib\Address\AddressInterface;
 /**
  * Interface of all the range types.
  */
@@ -15,7 +14,6 @@ interface RangeInterface
      * @return string
      */
     public function __toString();
-
     /**
      * Get the string representation of this address.
      *
@@ -25,15 +23,13 @@ interface RangeInterface
      *
      * @example If $long is true, you'll get '0000:0000:0000:0000:0000:0000:0000:0001/128', '::1/128' otherwise.
      */
-    public function toString($long = false);
-
+    public function toString($long = \false);
     /**
      * Get the type of the IP addresses contained in this range.
      *
      * @return int One of the \IPLib\Address\Type::T_... constants
      */
     public function getAddressType();
-
     /**
      * Get the type of range of the IP address.
      *
@@ -42,7 +38,6 @@ interface RangeInterface
      * @since 1.5.0
      */
     public function getRangeType();
-
     /**
      * Get the address at a certain offset of this range.
      *
@@ -57,7 +52,6 @@ interface RangeInterface
      * @example passing 256 to the range 127.0.0.0/24 will result in NULL
      */
     public function getAddressAtOffset($n);
-
     /**
      * Check if this range contains an IP address.
      *
@@ -66,7 +60,6 @@ interface RangeInterface
      * @return bool
      */
     public function contains(AddressInterface $address);
-
     /**
      * Check if this range contains another range.
      *
@@ -77,7 +70,6 @@ interface RangeInterface
      * @since 1.5.0
      */
     public function containsRange(RangeInterface $range);
-
     /**
      * Get the initial address contained in this range.
      *
@@ -86,7 +78,6 @@ interface RangeInterface
      * @since 1.4.0
      */
     public function getStartAddress();
-
     /**
      * Get the final address contained in this range.
      *
@@ -95,21 +86,18 @@ interface RangeInterface
      * @since 1.4.0
      */
     public function getEndAddress();
-
     /**
      * Get a string representation of the starting address of this range than can be used when comparing addresses and ranges.
      *
      * @return string
      */
     public function getComparableStartString();
-
     /**
      * Get a string representation of the final address of this range than can be used when comparing addresses and ranges.
      *
      * @return string
      */
     public function getComparableEndString();
-
     /**
      * Get the subnet mask representing this range (only for IPv4 ranges).
      *
@@ -118,7 +106,6 @@ interface RangeInterface
      * @since 1.8.0
      */
     public function getSubnetMask();
-
     /**
      * Get the subnet/CIDR representation of this range.
      *
@@ -127,7 +114,6 @@ interface RangeInterface
      * @since 1.13.0
      */
     public function asSubnet();
-
     /**
      * Get the pattern/asterisk representation (if applicable) of this range.
      *
@@ -136,7 +122,6 @@ interface RangeInterface
      * @since 1.13.0
      */
     public function asPattern();
-
     /**
      * Get the Reverse DNS Lookup Addresses of this IP range.
      *
@@ -148,7 +133,6 @@ interface RangeInterface
      * @example for IPv6 it returns something like array('x.x.x.x..x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.ip6.arpa', 'x.x.x.x..x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.ip6.arpa') (where the number of 'x.' ranges from 1 to 32)
      */
     public function getReverseDNSLookupName();
-
     /**
      * Get the count of addresses this IP range contains.
      *
@@ -157,7 +141,6 @@ interface RangeInterface
      * @since 1.16.0
      */
     public function getSize();
-
     /**
      * Get the "network prefix", that is how many bits of the address are dedicated to the network portion.
      *
@@ -169,7 +152,6 @@ interface RangeInterface
      * @example for 10.0.0.* it's 24
      */
     public function getNetworkPrefix();
-
     /**
      * Split the range into smaller ranges.
      *
@@ -182,5 +164,5 @@ interface RangeInterface
      *
      * @since 1.19.0
      */
-    public function split($networkPrefix, $forceSubnet = false);
+    public function split($networkPrefix, $forceSubnet = \false);
 }

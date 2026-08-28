@@ -8,16 +8,14 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Adapter;
 
-namespace Symfony\Component\Cache\Adapter;
-
-use Psr\Cache\CacheItemInterface;
-use Symfony\Component\Cache\CacheItem;
-use Symfony\Component\Cache\PruneableInterface;
-use Symfony\Component\Cache\ResettableInterface;
-use Symfony\Contracts\Cache\CacheInterface;
-use Symfony\Contracts\Service\ResetInterface;
-
+use CrowdSec\Vendor\Psr\Cache\CacheItemInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\CacheItem;
+use CrowdSec\Vendor\Symfony\Component\Cache\PruneableInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\ResettableInterface;
+use CrowdSec\Vendor\Symfony\Contracts\Cache\CacheInterface;
+use CrowdSec\Vendor\Symfony\Contracts\Service\ResetInterface;
 /**
  * An adapter that collects data about all cache calls.
  *
@@ -29,12 +27,10 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
 {
     protected $pool;
     private $calls = [];
-
     public function __construct(AdapterInterface $pool)
     {
         $this->pool = $pool;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -43,30 +39,25 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         if (!$this->pool instanceof CacheInterface) {
             throw new \BadMethodCallException(sprintf('Cannot call "%s::get()": this class doesn\'t implement "%s".', get_debug_type($this->pool), CacheInterface::class));
         }
-
-        $isHit = true;
+        $isHit = \true;
         $callback = function (CacheItem $item, bool &$save) use ($callback, &$isHit) {
             $isHit = $item->isHit();
-
             return $callback($item, $save);
         };
-
         $event = $this->start(__FUNCTION__);
         try {
             $value = $this->pool->get($key, $callback, $beta, $metadata);
             $event->result[$key] = get_debug_type($value);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
         if ($isHit) {
             ++$event->hits;
         } else {
             ++$event->misses;
         }
-
         return $value;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -76,17 +67,15 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             $item = $this->pool->getItem($key);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
         if ($event->result[$key] = $item->isHit()) {
             ++$event->hits;
         } else {
             ++$event->misses;
         }
-
         return $item;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -98,10 +87,9 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             return $event->result[$key] = $this->pool->hasItem($key);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      *
@@ -113,10 +101,9 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             return $event->result[$key] = $this->pool->deleteItem($key);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      *
@@ -128,10 +115,9 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             return $event->result[$item->getKey()] = $this->pool->save($item);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      *
@@ -143,10 +129,9 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             return $event->result[$item->getKey()] = $this->pool->saveDeferred($item);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      */
@@ -156,7 +141,7 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             $result = $this->pool->getItems($keys);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
         $f = function () use ($result, $event) {
             $event->result = [];
@@ -169,10 +154,8 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
                 yield $key => $item;
             }
         };
-
         return $f();
     }
-
     /**
      * {@inheritdoc}
      *
@@ -185,13 +168,11 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
             if ($this->pool instanceof AdapterInterface) {
                 return $event->result = $this->pool->clear($prefix);
             }
-
             return $event->result = $this->pool->clear();
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      *
@@ -204,10 +185,9 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             return $event->result['result'] = $this->pool->deleteItems($keys);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      *
@@ -219,26 +199,24 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             return $event->result = $this->pool->commit();
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      */
     public function prune()
     {
         if (!$this->pool instanceof PruneableInterface) {
-            return false;
+            return \false;
         }
         $event = $this->start(__FUNCTION__);
         try {
             return $event->result = $this->pool->prune();
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     /**
      * {@inheritdoc}
      */
@@ -247,10 +225,8 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         if ($this->pool instanceof ResetInterface) {
             $this->pool->reset();
         }
-
         $this->clearCalls();
     }
-
     /**
      * {@inheritdoc}
      */
@@ -260,30 +236,25 @@ class TraceableAdapter implements AdapterInterface, CacheInterface, PruneableInt
         try {
             return $event->result[$key] = $this->pool->deleteItem($key);
         } finally {
-            $event->end = microtime(true);
+            $event->end = microtime(\true);
         }
     }
-
     public function getCalls()
     {
         return $this->calls;
     }
-
     public function clearCalls()
     {
         $this->calls = [];
     }
-
     protected function start(string $name)
     {
         $this->calls[] = $event = new TraceableAdapterEvent();
         $event->name = $name;
-        $event->start = microtime(true);
-
+        $event->start = microtime(\true);
         return $event;
     }
 }
-
 class TraceableAdapterEvent
 {
     public $name;

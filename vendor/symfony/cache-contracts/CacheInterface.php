@@ -8,12 +8,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Contracts\Cache;
 
-namespace Symfony\Contracts\Cache;
-
-use Psr\Cache\CacheItemInterface;
-use Psr\Cache\InvalidArgumentException;
-
+use CrowdSec\Vendor\Psr\Cache\CacheItemInterface;
+use CrowdSec\Vendor\Psr\Cache\InvalidArgumentException;
 /**
  * Covers most simple to advanced caching needs.
  *
@@ -43,7 +41,6 @@ interface CacheInterface
      * @throws InvalidArgumentException When $key is not valid or when $beta is negative
      */
     public function get(string $key, callable $callback, ?float $beta = null, ?array &$metadata = null);
-
     /**
      * Removes an item from the pool.
      *

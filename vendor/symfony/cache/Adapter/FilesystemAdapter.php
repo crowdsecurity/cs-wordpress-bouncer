@@ -8,18 +8,15 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Adapter;
 
-namespace Symfony\Component\Cache\Adapter;
-
-use Symfony\Component\Cache\Marshaller\DefaultMarshaller;
-use Symfony\Component\Cache\Marshaller\MarshallerInterface;
-use Symfony\Component\Cache\PruneableInterface;
-use Symfony\Component\Cache\Traits\FilesystemTrait;
-
+use CrowdSec\Vendor\Symfony\Component\Cache\Marshaller\DefaultMarshaller;
+use CrowdSec\Vendor\Symfony\Component\Cache\Marshaller\MarshallerInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\PruneableInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\Traits\FilesystemTrait;
 class FilesystemAdapter extends AbstractAdapter implements PruneableInterface
 {
     use FilesystemTrait;
-
     public function __construct(string $namespace = '', int $defaultLifetime = 0, ?string $directory = null, ?MarshallerInterface $marshaller = null)
     {
         $this->marshaller = $marshaller ?? new DefaultMarshaller();

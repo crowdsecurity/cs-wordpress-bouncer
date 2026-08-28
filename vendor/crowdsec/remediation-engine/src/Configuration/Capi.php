@@ -1,13 +1,11 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\Configuration;
 
-namespace CrowdSec\RemediationEngine\Configuration;
-
-use CrowdSec\RemediationEngine\Constants;
-use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
-use Symfony\Component\Config\Definition\Builder\TreeBuilder;
-
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Constants;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder\TreeBuilder;
 /**
  * The Capi remediation configuration.
  *
@@ -23,17 +21,7 @@ class Capi extends AbstractRemediation
     /**
      * @var string[]
      */
-    protected $keys = [
-        'fallback_remediation',
-        'ordered_remediations',
-        'stream_mode',
-        'bouncing_level',
-        'clean_ip_cache_duration',
-        'bad_ip_cache_duration',
-        'geolocation',
-        'refresh_frequency_indicator',
-    ];
-
+    protected $keys = ['fallback_remediation', 'ordered_remediations', 'stream_mode', 'bouncing_level', 'clean_ip_cache_duration', 'bad_ip_cache_duration', 'geolocation', 'refresh_frequency_indicator'];
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('config');
@@ -42,10 +30,8 @@ class Capi extends AbstractRemediation
         $this->addCommonNodes($rootNode);
         $this->validateCommon($rootNode);
         $this->addCapiNodes($rootNode);
-
         return $treeBuilder;
     }
-
     /**
      * CAPI remediation settings.
      *
@@ -53,10 +39,6 @@ class Capi extends AbstractRemediation
      */
     private function addCapiNodes($rootNode)
     {
-        $rootNode->children()
-            ->integerNode('refresh_frequency_indicator')
-                ->min(1)->defaultValue(Constants::REFRESH_FREQUENCY)
-            ->end()
-        ->end();
+        $rootNode->children()->integerNode('refresh_frequency_indicator')->min(1)->defaultValue(Constants::REFRESH_FREQUENCY)->end()->end();
     }
 }

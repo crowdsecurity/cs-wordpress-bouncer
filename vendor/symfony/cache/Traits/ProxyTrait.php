@@ -8,12 +8,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Traits;
 
-namespace Symfony\Component\Cache\Traits;
-
-use Symfony\Component\Cache\PruneableInterface;
-use Symfony\Contracts\Service\ResetInterface;
-
+use CrowdSec\Vendor\Symfony\Component\Cache\PruneableInterface;
+use CrowdSec\Vendor\Symfony\Contracts\Service\ResetInterface;
 /**
  * @author Nicolas Grekas <p@tchwork.com>
  *
@@ -22,7 +20,6 @@ use Symfony\Contracts\Service\ResetInterface;
 trait ProxyTrait
 {
     private $pool;
-
     /**
      * {@inheritdoc}
      */
@@ -30,7 +27,6 @@ trait ProxyTrait
     {
         return $this->pool instanceof PruneableInterface && $this->pool->prune();
     }
-
     /**
      * {@inheritdoc}
      */

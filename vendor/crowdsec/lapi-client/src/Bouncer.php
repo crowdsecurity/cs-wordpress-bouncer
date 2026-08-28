@@ -1,16 +1,14 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\LapiClient;
 
-namespace CrowdSec\LapiClient;
-
-use CrowdSec\Common\Client\AbstractClient;
-use CrowdSec\Common\Client\ClientException as CommonClientException;
-use CrowdSec\Common\Client\RequestHandler\RequestHandlerInterface;
-use CrowdSec\Common\Client\TimeoutException as CommonTimeoutException;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\Config\Definition\Processor;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\AbstractClient;
+use CrowdSec\Vendor\CrowdSec\Common\Client\ClientException as CommonClientException;
+use CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler\RequestHandlerInterface;
+use CrowdSec\Vendor\CrowdSec\Common\Client\TimeoutException as CommonTimeoutException;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Processor;
 /**
  * The Bouncer Client.
  *
@@ -31,12 +29,8 @@ class Bouncer extends AbstractClient
      * @var array
      */
     private $headers;
-
-    public function __construct(
-        array $configs,
-        ?RequestHandlerInterface $requestHandler = null,
-        ?LoggerInterface $logger = null
-    ) {
+    public function __construct(array $configs, ?RequestHandlerInterface $requestHandler = null, ?LoggerInterface $logger = null)
+    {
         $this->configure($configs);
         $this->headers = [Constants::HEADER_LAPI_USER_AGENT => $this->formatUserAgent($this->configs)];
         if (!empty($this->configs['api_key'])) {
@@ -44,7 +38,6 @@ class Bouncer extends AbstractClient
         }
         parent::__construct($this->configs, $requestHandler, $logger);
     }
-
     /**
      * Helper to create well formatted metrics array.
      *
@@ -89,13 +82,7 @@ class Bouncer extends AbstractClient
      */
     public function buildUsageMetrics(array $properties, array $meta, array $items = [[]]): array
     {
-        $finalProperties = [
-            'name' => $properties['name'] ?? '',
-            'type' => $properties['type'] ?? Constants::METRICS_TYPE,
-            'version' => $properties['version'] ?? '',
-            'feature_flags' => $properties['feature_flags'] ?? [],
-            'utc_startup_timestamp' => $properties['utc_startup_timestamp'] ?? 0,
-        ];
+        $finalProperties = ['name' => $properties['name'] ?? '', 'type' => $properties['type'] ?? Constants::METRICS_TYPE, 'version' => $properties['version'] ?? '', 'feature_flags' => $properties['feature_flags'] ?? [], 'utc_startup_timestamp' => $properties['utc_startup_timestamp'] ?? 0];
         $lastPull = $properties['last_pull'] ?? 0;
         $os = $properties['os'] ?? $this->getOs();
         if ($lastPull) {
@@ -104,20 +91,14 @@ class Bouncer extends AbstractClient
         if (!empty($os['name']) && !empty($os['version'])) {
             $finalProperties['os'] = $os;
         }
-        $meta = [
-            'window_size_seconds' => $meta['window_size_seconds'] ?? 0,
-            'utc_now_timestamp' => $meta['utc_now_timestamp'] ?? time(),
-        ];
-
+        $meta = ['window_size_seconds' => $meta['window_size_seconds'] ?? 0, 'utc_now_timestamp' => $meta['utc_now_timestamp'] ?? time()];
         try {
             $metrics = new Metrics($finalProperties, $meta, $items);
         } catch (\Exception $e) {
             throw new ClientException('Something went wrong while creating metrics: ' . $e->getMessage());
         }
-
         return $metrics->toArray();
     }
-
     /**
      * Process a call to AppSec component.
      *
@@ -128,14 +109,8 @@ class Bouncer extends AbstractClient
     public function getAppSecDecision(array $headers, string $rawBody = ''): array
     {
         $method = $rawBody ? 'POST' : 'GET';
-
-        return $this->manageAppSecRequest(
-            $method,
-            $headers,
-            $rawBody
-        );
+        return $this->manageAppSecRequest($method, $headers, $rawBody);
     }
-
     /**
      * Process a decisions call to LAPI with some filter(s).
      *
@@ -145,13 +120,8 @@ class Bouncer extends AbstractClient
      */
     public function getFilteredDecisions(array $filter = []): array
     {
-        return $this->manageRequest(
-            'GET',
-            Constants::DECISIONS_FILTER_ENDPOINT,
-            $filter
-        );
+        return $this->manageRequest('GET', Constants::DECISIONS_FILTER_ENDPOINT, $filter);
     }
-
     /**
      * Process a decisions stream call to LAPI.
      * When the $startup flag is used, all the decisions are returned.
@@ -161,17 +131,10 @@ class Bouncer extends AbstractClient
      *
      * @throws ClientException
      */
-    public function getStreamDecisions(
-        bool $startup,
-        array $filter = []
-    ): array {
-        return $this->manageRequest(
-            'GET',
-            Constants::DECISIONS_STREAM_ENDPOINT,
-            array_merge(['startup' => $startup ? 'true' : 'false'], $filter)
-        );
+    public function getStreamDecisions(bool $startup, array $filter = []): array
+    {
+        return $this->manageRequest('GET', Constants::DECISIONS_STREAM_ENDPOINT, array_merge(['startup' => $startup ? 'true' : 'false'], $filter));
     }
-
     /**
      * Push usage metrics to LAPI.
      *
@@ -183,28 +146,20 @@ class Bouncer extends AbstractClient
      */
     public function pushUsageMetrics(array $usageMetrics): array
     {
-        return $this->manageRequest(
-            'POST',
-            Constants::METRICS_ENDPOINT,
-            $usageMetrics
-        );
+        return $this->manageRequest('POST', Constants::METRICS_ENDPOINT, $usageMetrics);
     }
-
     private function cleanHeadersForLog(array $headers): array
     {
         $cleanedHeaders = $headers;
         if (array_key_exists(Constants::HEADER_APPSEC_API_KEY, $cleanedHeaders)) {
             $cleanedHeaders[Constants::HEADER_APPSEC_API_KEY] = '***';
         }
-
         return $cleanedHeaders;
     }
-
     private function cleanRawBodyForLog(string $rawBody, int $maxLength): string
     {
         return strlen($rawBody) > $maxLength ? substr($rawBody, 0, $maxLength) . '...[TRUNCATED]' : $rawBody;
     }
-
     /**
      * Process and validate input configurations.
      */
@@ -214,46 +169,28 @@ class Bouncer extends AbstractClient
         $processor = new Processor();
         $this->configs = $processor->processConfiguration($configuration, [$configuration->cleanConfigs($configs)]);
     }
-
     /**
      * Format User-Agent header. <PHP LAPI client prefix>_<custom suffix>/<vX.Y.Z>.
      */
     private function formatUserAgent(array $configs = []): string
     {
         $userAgentSuffix = !empty($configs['user_agent_suffix']) ? '_' . $configs['user_agent_suffix'] : '';
-        $userAgentVersion =
-            !empty($configs['user_agent_version']) ? $configs['user_agent_version'] : Constants::VERSION;
-
+        $userAgentVersion = !empty($configs['user_agent_version']) ? $configs['user_agent_version'] : Constants::VERSION;
         return Constants::USER_AGENT_PREFIX . $userAgentSuffix . '/' . $userAgentVersion;
     }
-
     private function getOs(): array
     {
-        return [
-            'name' => php_uname('s'),
-            'version' => php_uname('v'),
-        ];
+        return ['name' => php_uname('s'), 'version' => php_uname('v')];
     }
-
     /**
      * Make a request to the AppSec component of LAPI.
      *
      * @throws ClientException
      */
-    private function manageAppSecRequest(
-        string $method,
-        array $headers = [],
-        string $rawBody = ''
-    ): array {
+    private function manageAppSecRequest(string $method, array $headers = [], string $rawBody = ''): array
+    {
         try {
-            $this->logger->debug('Now processing a bouncer AppSec request', [
-                'type' => 'BOUNCER_CLIENT_APPSEC_REQUEST',
-                'method' => $method,
-                'raw body' => $this->cleanRawBodyForLog($rawBody, 200),
-                'raw body length' => strlen($rawBody),
-                'headers' => $this->cleanHeadersForLog($headers),
-            ]);
-
+            $this->logger->debug('Now processing a bouncer AppSec request', ['type' => 'BOUNCER_CLIENT_APPSEC_REQUEST', 'method' => $method, 'raw body' => $this->cleanRawBodyForLog($rawBody, 200), 'raw body length' => strlen($rawBody), 'headers' => $this->cleanHeadersForLog($headers)]);
             return $this->requestAppSec($method, $headers, $rawBody);
         } catch (CommonTimeoutException $e) {
             throw new TimeoutException($e->getMessage(), $e->getCode(), $e);
@@ -261,25 +198,15 @@ class Bouncer extends AbstractClient
             throw new ClientException($e->getMessage(), $e->getCode(), $e);
         }
     }
-
     /**
      * Make a request to LAPI.
      *
      * @throws ClientException
      */
-    private function manageRequest(
-        string $method,
-        string $endpoint,
-        array $parameters = []
-    ): array {
+    private function manageRequest(string $method, string $endpoint, array $parameters = []): array
+    {
         try {
-            $this->logger->debug('Now processing a bouncer request', [
-                'type' => 'BOUNCER_CLIENT_REQUEST',
-                'method' => $method,
-                'endpoint' => $endpoint,
-                'parameters' => $parameters,
-            ]);
-
+            $this->logger->debug('Now processing a bouncer request', ['type' => 'BOUNCER_CLIENT_REQUEST', 'method' => $method, 'endpoint' => $endpoint, 'parameters' => $parameters]);
             return $this->request($method, $endpoint, $parameters, $this->headers);
         } catch (CommonTimeoutException $e) {
             throw new TimeoutException($e->getMessage(), $e->getCode(), $e);

@@ -1,12 +1,10 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Logger;
 
-namespace CrowdSec\Common\Logger;
-
-use Monolog\Logger;
-use Psr\Log\LoggerInterface;
-
+use CrowdSec\Vendor\Monolog\Logger;
+use CrowdSec\Vendor\Psr\Log\LoggerInterface;
 /**
  * Abstract class for Monolog logger implementation.
  *
@@ -27,17 +25,14 @@ abstract class AbstractLog implements LoggerInterface
      * Detailed debug information.
      */
     public const DEBUG = 100;
-
     /**
      * Interesting events.
      */
     public const INFO = 200;
-
     /**
      * Uncommon events.
      */
     public const NOTICE = 250;
-
     /**
      * Exceptional occurrences that are not errors.
      *
@@ -45,19 +40,16 @@ abstract class AbstractLog implements LoggerInterface
      * undesirable things that are not necessarily wrong.
      */
     public const WARNING = 300;
-
     /**
      * Runtime errors.
      */
     public const ERROR = 400;
-
     /**
      * Critical conditions.
      *
      * Example: Application component unavailable, unexpected exception.
      */
     public const CRITICAL = 500;
-
     /**
      * Action must be taken immediately.
      *
@@ -65,12 +57,10 @@ abstract class AbstractLog implements LoggerInterface
      * This should trigger the SMS alerts and wake you up.
      */
     public const ALERT = 550;
-
     /**
      * Urgent alert.
      */
     public const EMERGENCY = 600;
-
     /**
      * @var string Format of log messages
      */
@@ -79,13 +69,11 @@ abstract class AbstractLog implements LoggerInterface
      * @var Logger
      */
     private $monologLogger;
-
     public function __construct(array $configs, string $name)
     {
         $this->format = $configs['format'] ?? $this->format;
         $this->monologLogger = new Logger($name);
     }
-
     /**
      * System is unusable.
      */
@@ -93,7 +81,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->emergency($message, $context);
     }
-
     /**
      * Action must be taken immediately.
      *
@@ -104,7 +91,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->alert($message, $context);
     }
-
     /**
      * Critical conditions.
      *
@@ -114,7 +100,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->critical($message, $context);
     }
-
     /**
      * Runtime errors that do not require immediate action but should typically
      * be logged and monitored.
@@ -123,7 +108,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->error($message, $context);
     }
-
     /**
      * Exceptional occurrences that are not errors.
      *
@@ -134,7 +118,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->warning($message, $context);
     }
-
     /**
      * Normal but significant events.
      */
@@ -142,7 +125,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->notice($message, $context);
     }
-
     /**
      * Interesting events.
      *
@@ -152,7 +134,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->info($message, $context);
     }
-
     /**
      * Detailed debug information.
      */
@@ -160,7 +141,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->debug($message, $context);
     }
-
     /**
      * Logs with an arbitrary level.
      *
@@ -170,7 +150,6 @@ abstract class AbstractLog implements LoggerInterface
     {
         $this->monologLogger->log($level, $message, $context);
     }
-
     public function getMonologLogger(): Logger
     {
         return $this->monologLogger;

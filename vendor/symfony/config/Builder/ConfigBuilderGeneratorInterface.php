@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Config\Builder;
 
-namespace Symfony\Component\Config\Builder;
-
-use Symfony\Component\Config\Definition\ConfigurationInterface;
-
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\ConfigurationInterface;
 /**
  * Generates ConfigBuilders to help create valid config.
  *

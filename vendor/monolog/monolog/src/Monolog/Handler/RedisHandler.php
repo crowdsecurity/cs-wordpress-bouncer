@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,13 +9,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Monolog\Handler;
 
-namespace Monolog\Handler;
-
-use Monolog\Formatter\LineFormatter;
-use Monolog\Formatter\FormatterInterface;
-use Monolog\Logger;
-
+use CrowdSec\Vendor\Monolog\Formatter\LineFormatter;
+use CrowdSec\Vendor\Monolog\Formatter\FormatterInterface;
+use CrowdSec\Vendor\Monolog\Logger;
 /**
  * Logs to a Redis key using rpush
  *
@@ -36,25 +35,21 @@ class RedisHandler extends AbstractProcessingHandler
     private $redisKey;
     /** @var int */
     protected $capSize;
-
     /**
      * @param \Predis\Client<\Predis\Client>|\Redis $redis   The redis instance
      * @param string                $key     The key name to push records to
      * @param int                   $capSize Number of entries to limit list size to, 0 = unlimited
      */
-    public function __construct($redis, string $key, $level = Logger::DEBUG, bool $bubble = true, int $capSize = 0)
+    public function __construct($redis, string $key, $level = Logger::DEBUG, bool $bubble = \true, int $capSize = 0)
     {
-        if (!(($redis instanceof \Predis\Client) || ($redis instanceof \Redis))) {
+        if (!($redis instanceof \CrowdSec\Vendor\Predis\Client || $redis instanceof \Redis)) {
             throw new \InvalidArgumentException('Predis\Client or Redis instance required');
         }
-
         $this->redisClient = $redis;
         $this->redisKey = $key;
         $this->capSize = $capSize;
-
         parent::__construct($level, $bubble);
     }
-
     /**
      * {@inheritDoc}
      */
@@ -66,7 +61,6 @@ class RedisHandler extends AbstractProcessingHandler
             $this->redisClient->rpush($this->redisKey, $record["formatted"]);
         }
     }
-
     /**
      * Write and cap the collection
      * Writes the record to the redis list and caps its
@@ -77,10 +71,7 @@ class RedisHandler extends AbstractProcessingHandler
     {
         if ($this->redisClient instanceof \Redis) {
             $mode = defined('\Redis::MULTI') ? \Redis::MULTI : 1;
-            $this->redisClient->multi($mode)
-                ->rpush($this->redisKey, $record["formatted"])
-                ->ltrim($this->redisKey, -$this->capSize, -1)
-                ->exec();
+            $this->redisClient->multi($mode)->rpush($this->redisKey, $record["formatted"])->ltrim($this->redisKey, -$this->capSize, -1)->exec();
         } else {
             $redisKey = $this->redisKey;
             $capSize = $this->capSize;
@@ -90,7 +81,6 @@ class RedisHandler extends AbstractProcessingHandler
             });
         }
     }
-
     /**
      * {@inheritDoc}
      */

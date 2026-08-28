@@ -17,6 +17,8 @@
 		"platform": {
 			"php": "7.2.5"
 		},
+		"optimize-autoloader": true,
+		"classmap-authoritative": true,
 		"allow-plugins": {
 			"cweagans/composer-patches": true
 		}

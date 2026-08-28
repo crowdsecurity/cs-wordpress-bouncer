@@ -1,23 +1,21 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\GeoIp2\Database;
 
-namespace GeoIp2\Database;
-
-use GeoIp2\Exception\AddressNotFoundException;
-use GeoIp2\Model\AbstractModel;
-use GeoIp2\Model\AnonymousIp;
-use GeoIp2\Model\Asn;
-use GeoIp2\Model\City;
-use GeoIp2\Model\ConnectionType;
-use GeoIp2\Model\Country;
-use GeoIp2\Model\Domain;
-use GeoIp2\Model\Enterprise;
-use GeoIp2\Model\Isp;
-use GeoIp2\ProviderInterface;
-use MaxMind\Db\Reader as DbReader;
-use MaxMind\Db\Reader\InvalidDatabaseException;
-
+use CrowdSec\Vendor\GeoIp2\Exception\AddressNotFoundException;
+use CrowdSec\Vendor\GeoIp2\Model\AbstractModel;
+use CrowdSec\Vendor\GeoIp2\Model\AnonymousIp;
+use CrowdSec\Vendor\GeoIp2\Model\Asn;
+use CrowdSec\Vendor\GeoIp2\Model\City;
+use CrowdSec\Vendor\GeoIp2\Model\ConnectionType;
+use CrowdSec\Vendor\GeoIp2\Model\Country;
+use CrowdSec\Vendor\GeoIp2\Model\Domain;
+use CrowdSec\Vendor\GeoIp2\Model\Enterprise;
+use CrowdSec\Vendor\GeoIp2\Model\Isp;
+use CrowdSec\Vendor\GeoIp2\ProviderInterface;
+use CrowdSec\Vendor\MaxMind\Db\Reader as DbReader;
+use CrowdSec\Vendor\MaxMind\Db\Reader\InvalidDatabaseException;
 /**
  * Instances of this class provide a reader for the GeoIP2 database format.
  * IP addresses can be looked up using the database specific methods.
@@ -48,17 +46,14 @@ class Reader implements ProviderInterface
      * @var DbReader
      */
     private $dbReader;
-
     /**
      * @var string
      */
     private $dbType;
-
     /**
      * @var array<string>
      */
     private $locales;
-
     /**
      * Constructor.
      *
@@ -69,15 +64,12 @@ class Reader implements ProviderInterface
      * @throws \MaxMind\Db\Reader\InvalidDatabaseException if the database
      *                                                     is corrupt or invalid
      */
-    public function __construct(
-        string $filename,
-        array $locales = ['en']
-    ) {
+    public function __construct(string $filename, array $locales = ['en'])
+    {
         $this->dbReader = new DbReader($filename);
         $this->dbType = $this->dbReader->metadata()->databaseType;
         $this->locales = $locales;
     }
-
     /**
      * This method returns a GeoIP2 City model.
      *
@@ -93,7 +85,6 @@ class Reader implements ProviderInterface
         // @phpstan-ignore-next-line
         return $this->modelFor(City::class, 'City', $ipAddress);
     }
-
     /**
      * This method returns a GeoIP2 Country model.
      *
@@ -109,7 +100,6 @@ class Reader implements ProviderInterface
         // @phpstan-ignore-next-line
         return $this->modelFor(Country::class, 'Country', $ipAddress);
     }
-
     /**
      * This method returns a GeoIP2 Anonymous IP model.
      *
@@ -123,13 +113,8 @@ class Reader implements ProviderInterface
     public function anonymousIp(string $ipAddress): AnonymousIp
     {
         // @phpstan-ignore-next-line
-        return $this->flatModelFor(
-            AnonymousIp::class,
-            'GeoIP2-Anonymous-IP',
-            $ipAddress
-        );
+        return $this->flatModelFor(AnonymousIp::class, 'GeoIP2-Anonymous-IP', $ipAddress);
     }
-
     /**
      * This method returns a GeoLite2 ASN model.
      *
@@ -143,13 +128,8 @@ class Reader implements ProviderInterface
     public function asn(string $ipAddress): Asn
     {
         // @phpstan-ignore-next-line
-        return $this->flatModelFor(
-            Asn::class,
-            'GeoLite2-ASN',
-            $ipAddress
-        );
+        return $this->flatModelFor(Asn::class, 'GeoLite2-ASN', $ipAddress);
     }
-
     /**
      * This method returns a GeoIP2 Connection Type model.
      *
@@ -163,13 +143,8 @@ class Reader implements ProviderInterface
     public function connectionType(string $ipAddress): ConnectionType
     {
         // @phpstan-ignore-next-line
-        return $this->flatModelFor(
-            ConnectionType::class,
-            'GeoIP2-Connection-Type',
-            $ipAddress
-        );
+        return $this->flatModelFor(ConnectionType::class, 'GeoIP2-Connection-Type', $ipAddress);
     }
-
     /**
      * This method returns a GeoIP2 Domain model.
      *
@@ -183,13 +158,8 @@ class Reader implements ProviderInterface
     public function domain(string $ipAddress): Domain
     {
         // @phpstan-ignore-next-line
-        return $this->flatModelFor(
-            Domain::class,
-            'GeoIP2-Domain',
-            $ipAddress
-        );
+        return $this->flatModelFor(Domain::class, 'GeoIP2-Domain', $ipAddress);
     }
-
     /**
      * This method returns a GeoIP2 Enterprise model.
      *
@@ -205,7 +175,6 @@ class Reader implements ProviderInterface
         // @phpstan-ignore-next-line
         return $this->modelFor(Enterprise::class, 'Enterprise', $ipAddress);
     }
-
     /**
      * This method returns a GeoIP2 ISP model.
      *
@@ -219,47 +188,31 @@ class Reader implements ProviderInterface
     public function isp(string $ipAddress): Isp
     {
         // @phpstan-ignore-next-line
-        return $this->flatModelFor(
-            Isp::class,
-            'GeoIP2-ISP',
-            $ipAddress
-        );
+        return $this->flatModelFor(Isp::class, 'GeoIP2-ISP', $ipAddress);
     }
-
     private function modelFor(string $class, string $type, string $ipAddress): AbstractModel
     {
         [$record, $prefixLen] = $this->getRecord($class, $type, $ipAddress);
-
         $record['traits']['ip_address'] = $ipAddress;
         $record['traits']['prefix_len'] = $prefixLen;
-
         return new $class($record, $this->locales);
     }
-
     private function flatModelFor(string $class, string $type, string $ipAddress): AbstractModel
     {
         [$record, $prefixLen] = $this->getRecord($class, $type, $ipAddress);
-
         $record['ip_address'] = $ipAddress;
         $record['prefix_len'] = $prefixLen;
-
         return new $class($record);
     }
-
     private function getRecord(string $class, string $type, string $ipAddress): array
     {
-        if (strpos($this->dbType, $type) === false) {
+        if (strpos($this->dbType, $type) === \false) {
             $method = lcfirst((new \ReflectionClass($class))->getShortName());
-
-            throw new \BadMethodCallException(
-                "The $method method cannot be used to open a {$this->dbType} database"
-            );
+            throw new \BadMethodCallException("The {$method} method cannot be used to open a {$this->dbType} database");
         }
         [$record, $prefixLen] = $this->dbReader->getWithPrefixLen($ipAddress);
         if ($record === null) {
-            throw new AddressNotFoundException(
-                "The address $ipAddress is not in the database."
-            );
+            throw new AddressNotFoundException("The address {$ipAddress} is not in the database.");
         }
         if (!\is_array($record)) {
             // This can happen on corrupt databases. Generally,
@@ -269,15 +222,10 @@ class Reader implements ProviderInterface
             // an array. This mostly happens when the user is ignoring all
             // exceptions and the more frequent InvalidDatabaseException
             // exceptions go unnoticed.
-            throw new InvalidDatabaseException(
-                "Expected an array when looking up $ipAddress but received: "
-                . \gettype($record)
-            );
+            throw new InvalidDatabaseException("Expected an array when looking up {$ipAddress} but received: " . \gettype($record));
         }
-
         return [$record, $prefixLen];
     }
-
     /**
      * @throws \InvalidArgumentException if arguments are passed to the method
      * @throws \BadMethodCallException   if the database has been closed
@@ -288,7 +236,6 @@ class Reader implements ProviderInterface
     {
         return $this->dbReader->metadata();
     }
-
     /**
      * Closes the GeoIP2 database and returns the resources to the system.
      */

@@ -8,12 +8,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Exception;
 
-namespace Symfony\Component\Cache\Exception;
-
-use Psr\Cache\CacheException as Psr6CacheInterface;
-use Psr\SimpleCache\CacheException as SimpleCacheInterface;
-
+use CrowdSec\Vendor\Psr\Cache\CacheException as Psr6CacheInterface;
+use CrowdSec\Vendor\Psr\SimpleCache\CacheException as SimpleCacheInterface;
 if (interface_exists(SimpleCacheInterface::class)) {
     class CacheException extends \Exception implements Psr6CacheInterface, SimpleCacheInterface
     {

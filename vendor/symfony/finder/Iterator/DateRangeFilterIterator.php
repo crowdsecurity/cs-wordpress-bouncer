@@ -8,11 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Finder\Iterator;
 
-namespace Symfony\Component\Finder\Iterator;
-
-use Symfony\Component\Finder\Comparator\DateComparator;
-
+use CrowdSec\Vendor\Symfony\Component\Finder\Comparator\DateComparator;
 /**
  * DateRangeFilterIterator filters out files that are not in the given date range (last modified dates).
  *
@@ -23,7 +21,6 @@ use Symfony\Component\Finder\Comparator\DateComparator;
 class DateRangeFilterIterator extends \FilterIterator
 {
     private $comparators = [];
-
     /**
      * @param \Iterator<string, \SplFileInfo> $iterator
      * @param DateComparator[]                $comparators
@@ -31,10 +28,8 @@ class DateRangeFilterIterator extends \FilterIterator
     public function __construct(\Iterator $iterator, array $comparators)
     {
         $this->comparators = $comparators;
-
         parent::__construct($iterator);
     }
-
     /**
      * Filters the iterator values.
      *
@@ -44,18 +39,15 @@ class DateRangeFilterIterator extends \FilterIterator
     public function accept()
     {
         $fileinfo = $this->current();
-
         if (!file_exists($fileinfo->getPathname())) {
-            return false;
+            return \false;
         }
-
         $filedate = $fileinfo->getMTime();
         foreach ($this->comparators as $compare) {
             if (!$compare->test($filedate)) {
-                return false;
+                return \false;
             }
         }
-
-        return true;
+        return \true;
     }
 }

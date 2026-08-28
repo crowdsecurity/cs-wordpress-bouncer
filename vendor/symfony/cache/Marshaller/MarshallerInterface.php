@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Cache\Marshaller;
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Marshaller;
 
 /**
  * Serializes/unserializes PHP values.
@@ -28,7 +27,6 @@ interface MarshallerInterface
      * thrown. Instead, its key should be listed in $failed.
      */
     public function marshall(array $values, ?array &$failed): array;
-
     /**
      * Unserializes a single value and throws an exception if anything goes wrong.
      *

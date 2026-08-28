@@ -1,5 +1,5 @@
 {
-    "name": "crowdsec/common",
+    "name": "crowdsec\/common",
     "description": "Common PHP code used by other php libs from CrowdSec SDK",
     "type": "library",
     "license": "MIT",
@@ -22,30 +22,30 @@
         },
         {
             "name": "Julien Loizelet",
-            "homepage": "https://github.com/julienloizelet/",
+            "homepage": "https:\/\/github.com\/julienloizelet\/",
             "role": "Developer"
         }
     ],
     "autoload": {
         "psr-4": {
-            "CrowdSec\\Common\\": "src/"
+            "CrowdSec\\Vendor\\CrowdSec\\Common\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "CrowdSec\\Common\\Tests\\": "tests/"
+            "CrowdSec\\Vendor\\CrowdSec\\Common\\Tests\\": "tests\/"
         }
     },
     "require": {
         "php": "^7.2.5 || ^8.0",
         "ext-json": "*",
-        "symfony/config": "^4.4.44 || ^5.4.11 || ^6.0.11 || ^7.2.0",
-        "monolog/monolog": "^1.17 || ^2.1 || ^3.8",
-        "psr/log": "^1.0 || ^2.0 || ^3.0"
+        "symfony\/config": "^4.4.44 || ^5.4.11 || ^6.0.11 || ^7.2.0",
+        "monolog\/monolog": "^1.17 || ^2.1 || ^3.8",
+        "psr\/log": "^1.0 || ^2.0 || ^3.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^8.5.30 || ^9.3",
-        "mikey179/vfsstream": "^1.6.11",
+        "phpunit\/phpunit": "^8.5.30 || ^9.3",
+        "mikey179\/vfsstream": "^1.6.11",
         "ext-curl": "*"
     },
     "suggest": {

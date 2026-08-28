@@ -1,6 +1,6 @@
 <?php
 
-namespace Gregwar\Captcha;
+namespace CrowdSec\Vendor\Gregwar\Captcha;
 
 /**
  * Interface for the PhraseBuilder
@@ -13,7 +13,6 @@ interface PhraseBuilderInterface
      * Generates  random phrase of given length with given charset
      */
     public function build();
-
     /**
      * "Niceize" a code
      */

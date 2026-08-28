@@ -8,45 +8,34 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache\Adapter;
 
-namespace Symfony\Component\Cache\Adapter;
-
-use Psr\Cache\CacheItemInterface;
-use Symfony\Component\Cache\CacheItem;
-use Symfony\Contracts\Cache\CacheInterface;
-
+use CrowdSec\Vendor\Psr\Cache\CacheItemInterface;
+use CrowdSec\Vendor\Symfony\Component\Cache\CacheItem;
+use CrowdSec\Vendor\Symfony\Contracts\Cache\CacheInterface;
 /**
  * @author Titouan Galopin <galopintitouan@gmail.com>
  */
 class NullAdapter implements AdapterInterface, CacheInterface
 {
     private static $createCacheItem;
-
     public function __construct()
     {
-        self::$createCacheItem ?? self::$createCacheItem = \Closure::bind(
-            static function ($key) {
-                $item = new CacheItem();
-                $item->key = $key;
-                $item->isHit = false;
-
-                return $item;
-            },
-            null,
-            CacheItem::class
-        );
+        self::$createCacheItem ?? self::$createCacheItem = \Closure::bind(static function ($key) {
+            $item = new CacheItem();
+            $item->key = $key;
+            $item->isHit = \false;
+            return $item;
+        }, null, CacheItem::class);
     }
-
     /**
      * {@inheritdoc}
      */
     public function get(string $key, callable $callback, ?float $beta = null, ?array &$metadata = null)
     {
-        $save = true;
-
+        $save = \true;
         return $callback((self::$createCacheItem)($key), $save);
     }
-
     /**
      * {@inheritdoc}
      */
@@ -54,7 +43,6 @@ class NullAdapter implements AdapterInterface, CacheInterface
     {
         return (self::$createCacheItem)($key);
     }
-
     /**
      * {@inheritdoc}
      */
@@ -62,7 +50,6 @@ class NullAdapter implements AdapterInterface, CacheInterface
     {
         return $this->generateItems($keys);
     }
-
     /**
      * {@inheritdoc}
      *
@@ -70,9 +57,8 @@ class NullAdapter implements AdapterInterface, CacheInterface
      */
     public function hasItem($key)
     {
-        return false;
+        return \false;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -80,9 +66,8 @@ class NullAdapter implements AdapterInterface, CacheInterface
      */
     public function clear(string $prefix = '')
     {
-        return true;
+        return \true;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -90,9 +75,8 @@ class NullAdapter implements AdapterInterface, CacheInterface
      */
     public function deleteItem($key)
     {
-        return true;
+        return \true;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -100,9 +84,8 @@ class NullAdapter implements AdapterInterface, CacheInterface
      */
     public function deleteItems(array $keys)
     {
-        return true;
+        return \true;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -110,9 +93,8 @@ class NullAdapter implements AdapterInterface, CacheInterface
      */
     public function save(CacheItemInterface $item)
     {
-        return true;
+        return \true;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -120,9 +102,8 @@ class NullAdapter implements AdapterInterface, CacheInterface
      */
     public function saveDeferred(CacheItemInterface $item)
     {
-        return true;
+        return \true;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -130,9 +111,8 @@ class NullAdapter implements AdapterInterface, CacheInterface
      */
     public function commit()
     {
-        return true;
+        return \true;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -140,11 +120,9 @@ class NullAdapter implements AdapterInterface, CacheInterface
     {
         return $this->deleteItem($key);
     }
-
     private function generateItems(array $keys): \Generator
     {
         $f = self::$createCacheItem;
-
         foreach ($keys as $key) {
             yield $key => $f($key);
         }

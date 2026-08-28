@@ -1,12 +1,10 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\CapiClient\Client\CapiHandler;
 
-namespace CrowdSec\CapiClient\Client\CapiHandler;
-
-use CrowdSec\Common\Client\RequestHandler\FileGetContents as CommonFileGetContents;
-use CrowdSec\Common\Constants;
-
+use CrowdSec\Vendor\CrowdSec\Common\Client\RequestHandler\FileGetContents as CommonFileGetContents;
+use CrowdSec\Vendor\CrowdSec\Common\Constants;
 /**
  * FileGetContents list handler to get CAPI linked decisions (blocklists).
  *
@@ -23,27 +21,16 @@ class FileGetContents extends CommonFileGetContents implements CapiHandlerInterf
     {
         $config = $this->createListContextConfig($headers);
         $context = stream_context_create($config);
-
         $fullResponse = $this->exec($url, $context);
-        $response = (isset($fullResponse['response'])) ? $fullResponse['response'] : false;
-        $responseHeaders = (isset($fullResponse['header'])) ? $fullResponse['header'] : [];
+        $response = isset($fullResponse['response']) ? $fullResponse['response'] : \false;
+        $responseHeaders = isset($fullResponse['header']) ? $fullResponse['header'] : [];
         $parts = !empty($responseHeaders) ? explode(' ', $responseHeaders[0]) : [];
         $status = $this->getResponseHttpCode($parts);
-
         return 200 === $status ? (string) $response : '';
     }
-
     private function createListContextConfig(array $headers = []): array
     {
         $header = $this->convertHeadersToString($headers);
-
-        return [
-            'http' => [
-                'method' => 'GET',
-                'header' => $header,
-                'ignore_errors' => true,
-                'timeout' => Constants::API_TIMEOUT,
-            ],
-        ];
+        return ['http' => ['method' => 'GET', 'header' => $header, 'ignore_errors' => \true, 'timeout' => Constants::API_TIMEOUT]];
     }
 }

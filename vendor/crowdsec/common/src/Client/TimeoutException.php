@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace CrowdSec\Common\Client;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\Common\Client;
 
 /**
  * Class for generic exceptions thrown by CrowdSec client.

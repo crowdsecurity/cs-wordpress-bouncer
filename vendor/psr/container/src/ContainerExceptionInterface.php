@@ -1,6 +1,6 @@
 <?php
 
-namespace Psr\Container;
+namespace CrowdSec\Vendor\Psr\Container;
 
 /**
  * Base interface representing a generic exception in a container.

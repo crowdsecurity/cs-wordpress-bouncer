@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,11 +9,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Monolog\Handler;
 
-namespace Monolog\Handler;
-
-use Monolog\Formatter\FormatterInterface;
-
+use CrowdSec\Vendor\Monolog\Formatter\FormatterInterface;
 /**
  * Sampling handler
  *
@@ -33,18 +32,15 @@ use Monolog\Formatter\FormatterInterface;
 class SamplingHandler extends AbstractHandler implements ProcessableHandlerInterface, FormattableHandlerInterface
 {
     use ProcessableHandlerTrait;
-
     /**
      * @var HandlerInterface|callable
      * @phpstan-var HandlerInterface|callable(Record|array{level: Level}|null, HandlerInterface): HandlerInterface
      */
     protected $handler;
-
     /**
      * @var int $factor
      */
     protected $factor;
-
     /**
      * @psalm-param HandlerInterface|callable(Record|array{level: Level}|null, HandlerInterface): HandlerInterface $handler
      *
@@ -56,17 +52,14 @@ class SamplingHandler extends AbstractHandler implements ProcessableHandlerInter
         parent::__construct();
         $this->handler = $handler;
         $this->factor = $factor;
-
         if (!$this->handler instanceof HandlerInterface && !is_callable($this->handler)) {
-            throw new \RuntimeException("The given handler (".json_encode($this->handler).") is not a callable nor a Monolog\Handler\HandlerInterface object");
+            throw new \RuntimeException("The given handler (" . json_encode($this->handler) . ") is not a callable nor a Monolog\\Handler\\HandlerInterface object");
         }
     }
-
     public function isHandling(array $record): bool
     {
         return $this->getHandler($record)->isHandling($record);
     }
-
     public function handle(array $record): bool
     {
         if ($this->isHandling($record) && mt_rand(1, $this->factor) === 1) {
@@ -74,13 +67,10 @@ class SamplingHandler extends AbstractHandler implements ProcessableHandlerInter
                 /** @var Record $record */
                 $record = $this->processRecord($record);
             }
-
             $this->getHandler($record)->handle($record);
         }
-
-        return false === $this->bubble;
+        return \false === $this->bubble;
     }
-
     /**
      * Return the nested handler
      *
@@ -98,10 +88,8 @@ class SamplingHandler extends AbstractHandler implements ProcessableHandlerInter
                 throw new \RuntimeException("The factory callable should return a HandlerInterface");
             }
         }
-
         return $this->handler;
     }
-
     /**
      * {@inheritDoc}
      */
@@ -110,13 +98,10 @@ class SamplingHandler extends AbstractHandler implements ProcessableHandlerInter
         $handler = $this->getHandler();
         if ($handler instanceof FormattableHandlerInterface) {
             $handler->setFormatter($formatter);
-
             return $this;
         }
-
-        throw new \UnexpectedValueException('The nested handler of type '.get_class($handler).' does not support formatters.');
+        throw new \UnexpectedValueException('The nested handler of type ' . get_class($handler) . ' does not support formatters.');
     }
-
     /**
      * {@inheritDoc}
      */
@@ -126,7 +111,6 @@ class SamplingHandler extends AbstractHandler implements ProcessableHandlerInter
         if ($handler instanceof FormattableHandlerInterface) {
             return $handler->getFormatter();
         }
-
-        throw new \UnexpectedValueException('The nested handler of type '.get_class($handler).' does not support formatters.');
+        throw new \UnexpectedValueException('The nested handler of type ' . get_class($handler) . ' does not support formatters.');
     }
 }

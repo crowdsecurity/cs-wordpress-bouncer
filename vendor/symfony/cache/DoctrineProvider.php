@@ -8,17 +8,14 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Cache;
 
-namespace Symfony\Component\Cache;
-
-use Doctrine\Common\Cache\CacheProvider;
-use Psr\Cache\CacheItemPoolInterface;
-use Symfony\Contracts\Service\ResetInterface;
-
+use CrowdSec\Vendor\Doctrine\Common\Cache\CacheProvider;
+use CrowdSec\Vendor\Psr\Cache\CacheItemPoolInterface;
+use CrowdSec\Vendor\Symfony\Contracts\Service\ResetInterface;
 if (!class_exists(CacheProvider::class)) {
     return;
 }
-
 /**
  * @author Nicolas Grekas <p@tchwork.com>
  *
@@ -27,14 +24,11 @@ if (!class_exists(CacheProvider::class)) {
 class DoctrineProvider extends CacheProvider implements PruneableInterface, ResettableInterface
 {
     private $pool;
-
     public function __construct(CacheItemPoolInterface $pool)
     {
         trigger_deprecation('symfony/cache', '5.4', '"%s" is deprecated, use "Doctrine\Common\Cache\Psr6\DoctrineProvider" instead.', __CLASS__);
-
         $this->pool = $pool;
     }
-
     /**
      * {@inheritdoc}
      */
@@ -42,7 +36,6 @@ class DoctrineProvider extends CacheProvider implements PruneableInterface, Rese
     {
         return $this->pool instanceof PruneableInterface && $this->pool->prune();
     }
-
     /**
      * {@inheritdoc}
      */
@@ -53,7 +46,6 @@ class DoctrineProvider extends CacheProvider implements PruneableInterface, Rese
         }
         $this->setNamespace($this->getNamespace());
     }
-
     /**
      * {@inheritdoc}
      *
@@ -62,10 +54,8 @@ class DoctrineProvider extends CacheProvider implements PruneableInterface, Rese
     protected function doFetch($id)
     {
         $item = $this->pool->getItem(rawurlencode($id));
-
-        return $item->isHit() ? $item->get() : false;
+        return $item->isHit() ? $item->get() : \false;
     }
-
     /**
      * {@inheritdoc}
      *
@@ -75,7 +65,6 @@ class DoctrineProvider extends CacheProvider implements PruneableInterface, Rese
     {
         return $this->pool->hasItem(rawurlencode($id));
     }
-
     /**
      * {@inheritdoc}
      *
@@ -84,14 +73,11 @@ class DoctrineProvider extends CacheProvider implements PruneableInterface, Rese
     protected function doSave($id, $data, $lifeTime = 0)
     {
         $item = $this->pool->getItem(rawurlencode($id));
-
         if (0 < $lifeTime) {
             $item->expiresAfter($lifeTime);
         }
-
         return $this->pool->save($item->set($data));
     }
-
     /**
      * {@inheritdoc}
      *
@@ -101,7 +87,6 @@ class DoctrineProvider extends CacheProvider implements PruneableInterface, Rese
     {
         return $this->pool->deleteItem(rawurlencode($id));
     }
-
     /**
      * {@inheritdoc}
      *
@@ -111,7 +96,6 @@ class DoctrineProvider extends CacheProvider implements PruneableInterface, Rese
     {
         return $this->pool->clear();
     }
-
     /**
      * {@inheritdoc}
      *

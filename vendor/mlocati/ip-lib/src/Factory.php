@@ -1,11 +1,10 @@
 <?php
 
-namespace IPLib;
+namespace CrowdSec\Vendor\IPLib;
 
-use IPLib\Address\AddressInterface;
-use IPLib\Range\Subnet;
-use IPLib\Service\RangesFromBoundaryCalculator;
-
+use CrowdSec\Vendor\IPLib\Address\AddressInterface;
+use CrowdSec\Vendor\IPLib\Range\Subnet;
+use CrowdSec\Vendor\IPLib\Service\RangesFromBoundaryCalculator;
 /**
  * Factory methods to build class instances.
  */
@@ -30,11 +29,10 @@ class Factory
      * @since 1.3.0 added the $mayIncludeZoneID argument
      * @since 1.10.0 added the $supportNonDecimalIPv4 argument
      */
-    public static function addressFromString($address, $mayIncludePort = true, $mayIncludeZoneID = true, $supportNonDecimalIPv4 = false)
+    public static function addressFromString($address, $mayIncludePort = \true, $mayIncludeZoneID = \true, $supportNonDecimalIPv4 = \false)
     {
         return static::parseAddressString($address, 0 + ($mayIncludePort ? ParseStringFlag::MAY_INCLUDE_PORT : 0) + ($mayIncludeZoneID ? ParseStringFlag::MAY_INCLUDE_ZONEID : 0) + ($supportNonDecimalIPv4 ? ParseStringFlag::IPV4_MAYBE_NON_DECIMAL : 0));
     }
-
     /**
      * Parse an IP address string.
      *
@@ -55,10 +53,8 @@ class Factory
         if ($result === null) {
             $result = Address\IPv6::parseString($address, $flags);
         }
-
         return $result;
     }
-
     /**
      * Convert a byte array to an address instance.
      *
@@ -75,10 +71,8 @@ class Factory
         if ($result === null) {
             $result = Address\IPv6::fromBytes($bytes);
         }
-
         return $result;
     }
-
     /**
      * @deprecated since 1.17.0: use the parseRangeString() method instead.
      * For upgrading:
@@ -92,11 +86,10 @@ class Factory
      * @see \IPLib\Factory::parseRangeString()
      * @since 1.10.0 added the $supportNonDecimalIPv4 argument
      */
-    public static function rangeFromString($range, $supportNonDecimalIPv4 = false)
+    public static function rangeFromString($range, $supportNonDecimalIPv4 = \false)
     {
         return static::parseRangeString($range, $supportNonDecimalIPv4 ? ParseStringFlag::IPV4_MAYBE_NON_DECIMAL : 0);
     }
-
     /**
      * Parse an IP range string.
      *
@@ -120,10 +113,8 @@ class Factory
         if ($result === null) {
             $result = Range\Single::parseString($range, $flags);
         }
-
         return $result;
     }
-
     /**
      * @deprecated since 1.17.0: use the getRangeFromBoundaries() method instead.
      * For upgrading:
@@ -139,11 +130,10 @@ class Factory
      * @since 1.2.0
      * @since 1.10.0 added the $supportNonDecimalIPv4 argument
      */
-    public static function rangeFromBoundaries($from, $to, $supportNonDecimalIPv4 = false)
+    public static function rangeFromBoundaries($from, $to, $supportNonDecimalIPv4 = \false)
     {
         return static::getRangeFromBoundaries($from, $to, ParseStringFlag::MAY_INCLUDE_PORT | ParseStringFlag::MAY_INCLUDE_ZONEID | ($supportNonDecimalIPv4 ? ParseStringFlag::IPV4_MAYBE_NON_DECIMAL : 0));
     }
-
     /**
      * Create the smallest address range that comprises two addresses.
      *
@@ -159,10 +149,8 @@ class Factory
     public static function getRangeFromBoundaries($from, $to, $flags = 0)
     {
         list($from, $to) = self::parseBoundaries($from, $to, $flags);
-
-        return $from === false || $to === false ? null : static::rangeFromBoundaryAddresses($from, $to);
+        return $from === \false || $to === \false ? null : static::rangeFromBoundaryAddresses($from, $to);
     }
-
     /**
      * @deprecated since 1.17.0: use the getRangesFromBoundaries() method instead.
      * For upgrading:
@@ -177,11 +165,10 @@ class Factory
      * @see \IPLib\Factory::getRangesFromBoundaries()
      * @since 1.14.0
      */
-    public static function rangesFromBoundaries($from, $to, $supportNonDecimalIPv4 = false)
+    public static function rangesFromBoundaries($from, $to, $supportNonDecimalIPv4 = \false)
     {
         return static::getRangesFromBoundaries($from, $to, ParseStringFlag::MAY_INCLUDE_PORT | ParseStringFlag::MAY_INCLUDE_ZONEID | ($supportNonDecimalIPv4 ? ParseStringFlag::IPV4_MAYBE_NON_DECIMAL : 0));
     }
-
     /**
      * Create a list of Range instances that exactly describes all the addresses between the two provided addresses.
      *
@@ -197,12 +184,11 @@ class Factory
     public static function getRangesFromBoundaries($from, $to, $flags = 0)
     {
         list($from, $to) = self::parseBoundaries($from, $to, $flags);
-        if ($from === false || $to === false || ($from === null && $to === null)) {
+        if ($from === \false || $to === \false || $from === null && $to === null) {
             return null;
         }
         if ($from === null || $to === null) {
             $address = $from ? $from : $to;
-
             return array(new Subnet($address, $address, $address->getNumberOfBits()));
         }
         $numberOfBits = $from->getNumberOfBits();
@@ -210,10 +196,8 @@ class Factory
             return null;
         }
         $calculator = new RangesFromBoundaryCalculator($numberOfBits);
-
         return $calculator->getRanges($from, $to);
     }
-
     /**
      * @param \IPLib\Address\AddressInterface|null $from
      * @param \IPLib\Address\AddressInterface|null $to
@@ -260,10 +244,8 @@ class Factory
                 }
             }
         }
-
         return $result;
     }
-
     /**
      * @param string|\IPLib\Address\AddressInterface $from
      * @param string|\IPLib\Address\AddressInterface $to
@@ -275,15 +257,15 @@ class Factory
     {
         $result = array();
         foreach (array('from', 'to') as $param) {
-            $value = $$param;
-            if (!($value instanceof AddressInterface)) {
+            $value = ${$param};
+            if (!$value instanceof AddressInterface) {
                 $value = (string) $value;
                 if ($value === '') {
                     $value = null;
                 } else {
                     $value = static::parseAddressString($value, $flags);
                     if ($value === null) {
-                        $value = false;
+                        $value = \false;
                     }
                 }
             }
@@ -292,7 +274,6 @@ class Factory
         if ($result[0] && $result[1] && strcmp($result[0]->getComparableString(), $result[1]->getComparableString()) > 0) {
             $result = array($result[1], $result[0]);
         }
-
         return $result;
     }
 }

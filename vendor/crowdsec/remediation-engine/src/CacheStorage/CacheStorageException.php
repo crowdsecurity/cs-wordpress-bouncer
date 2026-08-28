@@ -1,11 +1,9 @@
 <?php
 
-declare(strict_types=1);
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage;
 
-namespace CrowdSec\RemediationEngine\CacheStorage;
-
-use CrowdSec\RemediationEngine\RemediationException;
-
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\RemediationException;
 /**
  * Exception interface for all exceptions thrown by CrowdSec remediation engine cache storage.
  *

@@ -8,8 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
-namespace Symfony\Component\Config\Exception;
+namespace CrowdSec\Vendor\Symfony\Component\Config\Exception;
 
 /**
  * Exception class for when a resource cannot be loaded or imported.
@@ -29,23 +28,19 @@ class LoaderLoadException extends \Exception
     {
         if (null === $code) {
             trigger_deprecation('symfony/config', '5.3', 'Passing null as $code to "%s()" is deprecated, pass 0 instead.', __METHOD__);
-
             $code = 0;
         }
-
         $message = '';
         if ($previous) {
             // Include the previous exception, to help the user see what might be the underlying cause
-
             // Trim the trailing period of the previous message. We only want 1 period remove so no rtrim...
             if ('.' === substr($previous->getMessage(), -1)) {
                 $trimmedMessage = substr($previous->getMessage(), 0, -1);
-                $message .= sprintf('%s', $trimmedMessage).' in ';
+                $message .= sprintf('%s', $trimmedMessage) . ' in ';
             } else {
-                $message .= sprintf('%s', $previous->getMessage()).' in ';
+                $message .= sprintf('%s', $previous->getMessage()) . ' in ';
             }
-            $message .= $resource.' ';
-
+            $message .= $resource . ' ';
             // show tweaked trace to complete the human readable sentence
             if (null === $sourceResource) {
                 $message .= sprintf('(which is loaded in resource "%s")', $resource);
@@ -53,14 +48,12 @@ class LoaderLoadException extends \Exception
                 $message .= sprintf('(which is being imported from "%s")', $sourceResource);
             }
             $message .= '.';
-
-        // if there's no previous message, present it the default way
+            // if there's no previous message, present it the default way
         } elseif (null === $sourceResource) {
             $message .= sprintf('Cannot load resource "%s".', $resource);
         } else {
             $message .= sprintf('Cannot import resource "%s" from "%s".', $resource, $sourceResource);
         }
-
         // Is the resource located inside a bundle?
         if ('@' === $resource[0]) {
             $parts = explode(\DIRECTORY_SEPARATOR, $resource);
@@ -75,41 +68,32 @@ class LoaderLoadException extends \Exception
                 $message .= sprintf(' Make sure there is a loader supporting the "%s" type.', $type);
             }
         }
-
         parent::__construct($message, $code, $previous);
     }
-
     protected function varToString($var)
     {
         if (\is_object($var)) {
             return sprintf('Object(%s)', \get_class($var));
         }
-
         if (\is_array($var)) {
             $a = [];
             foreach ($var as $k => $v) {
                 $a[] = sprintf('%s => %s', $k, $this->varToString($v));
             }
-
             return sprintf('Array(%s)', implode(', ', $a));
         }
-
         if (\is_resource($var)) {
             return sprintf('Resource(%s)', get_resource_type($var));
         }
-
         if (null === $var) {
             return 'null';
         }
-
-        if (false === $var) {
+        if (\false === $var) {
             return 'false';
         }
-
-        if (true === $var) {
+        if (\true === $var) {
             return 'true';
         }
-
         return (string) $var;
     }
 }

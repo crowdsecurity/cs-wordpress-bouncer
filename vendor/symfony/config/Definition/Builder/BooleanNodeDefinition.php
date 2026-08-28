@@ -8,12 +8,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Symfony\Component\Config\Definition\Builder;
 
-namespace Symfony\Component\Config\Definition\Builder;
-
-use Symfony\Component\Config\Definition\BooleanNode;
-use Symfony\Component\Config\Definition\Exception\InvalidDefinitionException;
-
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\BooleanNode;
+use CrowdSec\Vendor\Symfony\Component\Config\Definition\Exception\InvalidDefinitionException;
 /**
  * This class provides a fluent interface for defining a node.
  *
@@ -27,10 +25,8 @@ class BooleanNodeDefinition extends ScalarNodeDefinition
     public function __construct(?string $name, ?NodeParentInterface $parent = null)
     {
         parent::__construct($name, $parent);
-
-        $this->nullEquivalent = true;
+        $this->nullEquivalent = \true;
     }
-
     /**
      * Instantiate a Node.
      *
@@ -40,7 +36,6 @@ class BooleanNodeDefinition extends ScalarNodeDefinition
     {
         return new BooleanNode($this->name, $this->parent, $this->pathSeparator);
     }
-
     /**
      * {@inheritdoc}
      *

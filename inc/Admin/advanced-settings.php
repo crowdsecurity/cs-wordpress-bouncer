@@ -3,9 +3,9 @@
 use CrowdSecWordPressBouncer\Admin\AdminNotice;
 use CrowdSecWordPressBouncer\Constants;
 use CrowdSecWordPressBouncer\Bouncer;
-use CrowdSecBouncer\BouncerException;
-use CrowdSec\RemediationEngine\Constants as RemConstants;
-use IPLib\Factory;
+use CrowdSec\Vendor\CrowdSecBouncer\BouncerException;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Constants as RemConstants;
+use CrowdSec\Vendor\IPLib\Factory;
 
 require_once __DIR__ . '/../options-config.php';
 

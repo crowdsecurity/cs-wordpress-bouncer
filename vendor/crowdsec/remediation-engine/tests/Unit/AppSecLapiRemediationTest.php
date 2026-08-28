@@ -1,8 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
-namespace CrowdSec\RemediationEngine\Tests\Unit;
+declare (strict_types=1);
+namespace CrowdSec\Vendor\CrowdSec\RemediationEngine\Tests\Unit;
 
 /**
  * Test for lapi remediation.
@@ -14,20 +13,18 @@ namespace CrowdSec\RemediationEngine\Tests\Unit;
  * @copyright Copyright (c) 2022+ CrowdSec
  * @license   MIT License
  */
-
-use CrowdSec\Common\Logger\FileLog;
-use CrowdSec\LapiClient\Bouncer;
-use CrowdSec\LapiClient\TimeoutException;
-use CrowdSec\RemediationEngine\CacheStorage\AbstractCache;
-use CrowdSec\RemediationEngine\CacheStorage\Memcached;
-use CrowdSec\RemediationEngine\CacheStorage\PhpFiles;
-use CrowdSec\RemediationEngine\CacheStorage\Redis;
-use CrowdSec\RemediationEngine\Constants;
-use CrowdSec\RemediationEngine\LapiRemediation;
-use CrowdSec\RemediationEngine\Tests\Constants as TestConstants;
-use org\bovigo\vfs\vfsStream;
-use org\bovigo\vfs\vfsStreamDirectory;
-
+use CrowdSec\Vendor\CrowdSec\Common\Logger\FileLog;
+use CrowdSec\Vendor\CrowdSec\LapiClient\Bouncer;
+use CrowdSec\Vendor\CrowdSec\LapiClient\TimeoutException;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage\AbstractCache;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage\Memcached;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage\PhpFiles;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\CacheStorage\Redis;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Constants;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\LapiRemediation;
+use CrowdSec\Vendor\CrowdSec\RemediationEngine\Tests\Constants as TestConstants;
+use CrowdSec\Vendor\org\bovigo\vfs\vfsStream;
+use CrowdSec\Vendor\org\bovigo\vfs\vfsStreamDirectory;
 /**
  * @uses   \CrowdSec\RemediationEngine\CacheStorage\AbstractCache::__construct
  * @uses   \CrowdSec\RemediationEngine\CacheStorage\AbstractCache::cleanCachedValues
@@ -179,18 +176,10 @@ final class AppSecLapiRemediationTest extends AbstractRemediation
      * @var Bouncer
      */
     private $bouncer;
-
     public function cacheTypeProvider(): array
     {
-        return [
-            'PhpFilesAdapter' => ['PhpFilesAdapter'],
-            'RedisAdapter' => ['RedisAdapter'],
-            'MemcachedAdapter' => ['MemcachedAdapter'],
-            'PhpFilesAdapterWithTags' => ['PhpFilesAdapterWithTags'],
-            'RedisAdapterWithTags' => ['RedisAdapterWithTags'],
-        ];
+        return ['PhpFilesAdapter' => ['PhpFilesAdapter'], 'RedisAdapter' => ['RedisAdapter'], 'MemcachedAdapter' => ['MemcachedAdapter'], 'PhpFilesAdapterWithTags' => ['PhpFilesAdapterWithTags'], 'RedisAdapterWithTags' => ['RedisAdapterWithTags']];
     }
-
     /**
      * set up test environment.
      */
@@ -200,31 +189,18 @@ final class AppSecLapiRemediationTest extends AbstractRemediation
         $currentDate = date('Y-m-d');
         $this->debugFile = 'debug-' . $currentDate . '.log';
         $this->prodFile = 'prod-' . $currentDate . '.log';
-        $this->logger = new FileLog(['log_directory_path' => $this->root->url(), 'debug_mode' => true]);
+        $this->logger = new FileLog(['log_directory_path' => $this->root->url(), 'debug_mode' => \true]);
         $this->bouncer = $this->getBouncerMock();
-
         $cachePhpfilesConfigs = ['fs_cache_path' => $this->root->url()];
         $mockedMethods = [];
-        $this->phpFileStorage =
-            $this->getCacheMock('PhpFilesAdapter', $cachePhpfilesConfigs, $this->logger, $mockedMethods);
-        $this->phpFileStorageWithTags =
-            $this->getCacheMock('PhpFilesAdapter', array_merge($cachePhpfilesConfigs, ['use_cache_tags' => true]),
-                $this->logger, $mockedMethods);
-        $cacheMemcachedConfigs = [
-            'memcached_dsn' => getenv('memcached_dsn') ?: 'memcached://memcached:11211',
-        ];
-        $this->memcachedStorage =
-            $this->getCacheMock('MemcachedAdapter', $cacheMemcachedConfigs, $this->logger, $mockedMethods);
-        $cacheRedisConfigs = [
-            'redis_dsn' => getenv('redis_dsn') ?: 'redis://redis:6379',
-        ];
+        $this->phpFileStorage = $this->getCacheMock('PhpFilesAdapter', $cachePhpfilesConfigs, $this->logger, $mockedMethods);
+        $this->phpFileStorageWithTags = $this->getCacheMock('PhpFilesAdapter', array_merge($cachePhpfilesConfigs, ['use_cache_tags' => \true]), $this->logger, $mockedMethods);
+        $cacheMemcachedConfigs = ['memcached_dsn' => getenv('memcached_dsn') ?: 'memcached://memcached:11211'];
+        $this->memcachedStorage = $this->getCacheMock('MemcachedAdapter', $cacheMemcachedConfigs, $this->logger, $mockedMethods);
+        $cacheRedisConfigs = ['redis_dsn' => getenv('redis_dsn') ?: 'redis://redis:6379'];
         $this->redisStorage = $this->getCacheMock('RedisAdapter', $cacheRedisConfigs, $this->logger, $mockedMethods);
-        $this->redisStorageWithTags = $this->getCacheMock('RedisAdapter', array_merge($cacheRedisConfigs,
-            ['use_cache_tags' => true]),
-            $this->logger,
-            $mockedMethods);
+        $this->redisStorageWithTags = $this->getCacheMock('RedisAdapter', array_merge($cacheRedisConfigs, ['use_cache_tags' => \true]), $this->logger, $mockedMethods);
     }
-
     /**
      * @dataProvider cacheTypeProvider
      *
@@ -233,252 +209,139 @@ final class AppSecLapiRemediationTest extends AbstractRemediation
     public function testGetAppSecRemediation($cacheType)
     {
         $this->setCache($cacheType);
-
-        $appSecHeaders = [
-            Constants::HEADER_APPSEC_USER_AGENT => 'test',
-            Constants::HEADER_APPSEC_VERB => 'GET',
-            Constants::HEADER_APPSEC_URI => '/test',
-            Constants::HEADER_APPSEC_IP => '1.2.3.4',
-            Constants::HEADER_APPSEC_HOST => 'test.com',
-        ];
-
+        $appSecHeaders = [Constants::HEADER_APPSEC_USER_AGENT => 'test', Constants::HEADER_APPSEC_VERB => 'GET', Constants::HEADER_APPSEC_URI => '/test', Constants::HEADER_APPSEC_IP => '1.2.3.4', Constants::HEADER_APPSEC_HOST => 'test.com'];
         $remediationConfigs = [];
-
-        $this->bouncer->method('getAppSecDecision')->will(
-            $this->onConsecutiveCalls(
-                ['action' => 'allow', 'http_status' => 200],  // Test 0.4 : request with no body (headers only test)
-                ['action' => 'allow', 'http_status' => 200],  // Test 1 : clean request
-                ['action' => 'ban', 'http_status' => 403],  // Test 2 : ban request
-                ['action' => 'unknown', 'http_status' => 403], // Test 3 : unknown remediation
-                ['action' => 'unknown', 'http_status' => 403], // Test 4 : unknown remediation with captcha fallback
-                $this->throwException(new TimeoutException('Test timeout exception')), // Test 5 : exception
-                $this->throwException(new TimeoutException('Test timeout exception')), // Test 6 : exception
-                $this->throwException(new TimeoutException('Test timeout exception')), // Test 7 : exception with
-                // bypass fallback
-                ['key' => 'value'] // Test 8 : response with no action
-            )
-        );
-
+        $this->bouncer->method('getAppSecDecision')->will($this->onConsecutiveCalls(
+            ['action' => 'allow', 'http_status' => 200],
+            // Test 0.4 : request with no body (headers only test)
+            ['action' => 'allow', 'http_status' => 200],
+            // Test 1 : clean request
+            ['action' => 'ban', 'http_status' => 403],
+            // Test 2 : ban request
+            ['action' => 'unknown', 'http_status' => 403],
+            // Test 3 : unknown remediation
+            ['action' => 'unknown', 'http_status' => 403],
+            // Test 4 : unknown remediation with captcha fallback
+            $this->throwException(new TimeoutException('Test timeout exception')),
+            // Test 5 : exception
+            $this->throwException(new TimeoutException('Test timeout exception')),
+            // Test 6 : exception
+            $this->throwException(new TimeoutException('Test timeout exception')),
+            // Test 7 : exception with
+            // bypass fallback
+            ['key' => 'value']
+        ));
         // Test with null logger
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, null);
         // Test default configs
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $remediation->getConfig('fallback_remediation'),
-            'Default fallback should be bypass'
-        );
-        $this->assertEquals(
-            [Constants::REMEDIATION_BAN, Constants::REMEDIATION_CAPTCHA, Constants::REMEDIATION_BYPASS],
-            $remediation->getConfig('ordered_remediations'),
-            'Default ordered remediation should be as expected'
-        );
-
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $remediation->getConfig('fallback_remediation'), 'Default fallback should be bypass');
+        $this->assertEquals([Constants::REMEDIATION_BAN, Constants::REMEDIATION_CAPTCHA, Constants::REMEDIATION_BYPASS], $remediation->getConfig('ordered_remediations'), 'Default ordered remediation should be as expected');
         // Test 0.1: bad header
         unset($appSecHeaders[Constants::HEADER_APPSEC_IP]);
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $result['remediation'],
-            'Bad header should early return a bypass remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $result['remediation'], 'Bad header should early return a bypass remediation');
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('clean_appsec', 'bypass');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 1]],
-            $originsCount,
-            'Origins count should not be empty'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 1]], $originsCount, 'Origins count should not be empty');
         $appSecHeaders[Constants::HEADER_APPSEC_IP] = '1.2.3.4';
-
         // Test 0.2: exceeded body and allow action
         $remediationConfigs = ['appsec_body_size_exceeded_action' => 'allow', 'appsec_max_body_size_kb' => 1024];
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, null);
         $result = $remediation->getAppSecRemediation($appSecHeaders, str_repeat('a', 1024 * 1024 + 1));
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('clean_appsec', 'bypass');
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $result['remediation'],
-            'Exceeded body size should return a bypass remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $result['remediation'], 'Exceeded body size should return a bypass remediation');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 2]],
-            $originsCount,
-            'Origins count should be empty'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 2]], $originsCount, 'Origins count should be empty');
         // Test 0.3: exceeded body and block action
         $remediationConfigs = ['appsec_body_size_exceeded_action' => 'block', 'appsec_max_body_size_kb' => 12];
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, null);
         $result = $remediation->getAppSecRemediation($appSecHeaders, str_repeat('a', 12 * 1024 + 1));
         // We simulate what a bouncer should do: update appsec/ban count
         $remediation->updateMetricsOriginsCount('appsec', 'ban');
-        $this->assertEquals(
-            Constants::REMEDIATION_BAN,
-            $result['remediation'],
-            'Exceeded body size should return a ban remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BAN, $result['remediation'], 'Exceeded body size should return a ban remediation');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 2], 'appsec' => ['ban' => 1]],
-            $originsCount,
-            'Origins count should be empty'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 2], 'appsec' => ['ban' => 1]], $originsCount, 'Origins count should be empty');
         // Test 0.4: exceeded body and headers only action
         $remediationConfigs = ['appsec_body_size_exceeded_action' => 'headers_only', 'appsec_max_body_size_kb' => 1024];
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, null);
         $result = $remediation->getAppSecRemediation($appSecHeaders, str_repeat('a', 1024 * 1024 + 1));
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('clean_appsec', 'bypass');
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $result['remediation'],
-            'Request with headers only should return a bypass remediation here'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $result['remediation'], 'Request with headers only should return a bypass remediation here');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 3], 'appsec' => ['ban' => 1]],
-            $originsCount,
-            'Origins count should be empty'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 3], 'appsec' => ['ban' => 1]], $originsCount, 'Origins count should be empty');
         // Test 1 (AppSec response: clean request)
         $remediationConfigs = [];
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, null);
         $result = $remediation->getAppSecRemediation($appSecHeaders, str_repeat('a', 256));
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('clean_appsec', 'bypass');
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $result['remediation'],
-            'Clean request should return a bypass remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $result['remediation'], 'Clean request should return a bypass remediation');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 4], 'appsec' => ['ban' => 1]],
-            $originsCount,
-            'Origins count should be empty'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 4], 'appsec' => ['ban' => 1]], $originsCount, 'Origins count should be empty');
         // Test 2 (AppSec response: bad request)
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
         // We simulate what a bouncer should do: update appsec/ban count
         $remediation->updateMetricsOriginsCount('appsec', 'ban');
-        $this->assertEquals(
-            Constants::REMEDIATION_BAN,
-            $result['remediation'],
-            'Bad request should return a ban remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BAN, $result['remediation'], 'Bad request should return a ban remediation');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 4], 'appsec' => ['ban' => 2]],
-            $originsCount,
-            'Origin count should be cached'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 4], 'appsec' => ['ban' => 2]], $originsCount, 'Origin count should be cached');
         // Test 3 (AppSec response: unknown remediation)
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('clean_appsec', 'bypass');
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $result['remediation'],
-            'Unknown remediation should return a bypass (fallback) remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $result['remediation'], 'Unknown remediation should return a bypass (fallback) remediation');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 2]],
-            $originsCount,
-            'Origin count should be cached (original appsec response was not a bypass.
-            But as the result is a bypass, it increases clean_appsec counter)'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 2]], $originsCount, 'Origin count should be cached (original appsec response was not a bypass.
+            But as the result is a bypass, it increases clean_appsec counter)');
         // Test 4 (AppSec response: unknown remediation with captcha fallback)
         $remediationConfigs = ['fallback_remediation' => Constants::REMEDIATION_CAPTCHA];
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, $this->logger);
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
         // We simulate what a bouncer should do: update appsec/captcha count
         $remediation->updateMetricsOriginsCount('appsec', 'captcha');
-        $this->assertEquals(
-            Constants::REMEDIATION_CAPTCHA,
-            $result['remediation'],
-            'Unknown request should return a captcha (fallback) remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_CAPTCHA, $result['remediation'], 'Unknown request should return a captcha (fallback) remediation');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 2, 'captcha' => 1]],
-            $originsCount,
-            'Origin count should be cached'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 2, 'captcha' => 1]], $originsCount, 'Origin count should be cached');
         // Test 5 (AppSec response: timeout)
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
-        $this->assertEquals(
-            Constants::REMEDIATION_CAPTCHA,
-            $result['remediation'],
-            'Timeout should return a captcha remediation (default appsec fallback)')
-        ;
+        $this->assertEquals(Constants::REMEDIATION_CAPTCHA, $result['remediation'], 'Timeout should return a captcha remediation (default appsec fallback)');
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('appsec', 'captcha');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 2, 'captcha' => 2]],
-            $originsCount,
-            'Origin count should be cached'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 2, 'captcha' => 2]], $originsCount, 'Origin count should be cached');
         // Test 6 (AppSec response: timeout with configured fallback)
         $remediationConfigs = ['appsec_fallback_remediation' => Constants::REMEDIATION_BAN];
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, $this->logger);
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
         // We simulate what a bouncer should do: update appsec/ban count
         $remediation->updateMetricsOriginsCount('appsec', 'ban');
-        $this->assertEquals(
-            Constants::REMEDIATION_BAN,
-            $result['remediation'],
-            'Timeout should return a ban remediation (appsec_remediation_fallback setting)')
-        ;
+        $this->assertEquals(Constants::REMEDIATION_BAN, $result['remediation'], 'Timeout should return a ban remediation (appsec_remediation_fallback setting)');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 3, 'captcha' => 2]],
-            $originsCount,
-            'Origin count should be cached'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 5], 'appsec' => ['ban' => 3, 'captcha' => 2]], $originsCount, 'Origin count should be cached');
         // test 7 (AppSec response: timeout with configured fallback to bypass)
         $remediationConfigs = ['appsec_fallback_remediation' => Constants::REMEDIATION_BYPASS];
         $remediation = new LapiRemediation($remediationConfigs, $this->bouncer, $this->cacheStorage, $this->logger);
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('clean_appsec', 'bypass');
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $result['remediation'],
-            'Timeout should return a bypass remediation (appsec_remediation_fallback setting)')
-        ;
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $result['remediation'], 'Timeout should return a bypass remediation (appsec_remediation_fallback setting)');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 6], 'appsec' => ['ban' => 3, 'captcha' => 2]],
-            $originsCount,
-            'Origin count should be cached (final response is a bypass, so it increase clean_appsec counter)'
-        );
-
+        $this->assertEquals(['clean_appsec' => ['bypass' => 6], 'appsec' => ['ban' => 3, 'captcha' => 2]], $originsCount, 'Origin count should be cached (final response is a bypass, so it increase clean_appsec counter)');
         // Test 8 (AppSec response: no action)
         $result = $remediation->getAppSecRemediation($appSecHeaders, '');
         // We simulate what a bouncer should do: update clean_appsec/bypass count
         $remediation->updateMetricsOriginsCount('clean_appsec', 'bypass');
-        $this->assertEquals(
-            Constants::REMEDIATION_BYPASS,
-            $result['remediation'],
-            'No action should return a bypass remediation'
-        );
+        $this->assertEquals(Constants::REMEDIATION_BYPASS, $result['remediation'], 'No action should return a bypass remediation');
         $originsCount = $remediation->getOriginsCount();
-        $this->assertEquals(
-            ['clean_appsec' => ['bypass' => 7], 'appsec' => ['ban' => 3, 'captcha' => 2]],
-            $originsCount,
-            'Origin count should be cached (final response is a bypass, so it does increase clean_appsec counter)'
-        );
+        $this->assertEquals(['clean_appsec' => ['bypass' => 7], 'appsec' => ['ban' => 3, 'captcha' => 2]], $originsCount, 'Origin count should be cached (final response is a bypass, so it does increase clean_appsec counter)');
     }
-
     protected function tearDown(): void
     {
         $this->cacheStorage->clear();
     }
-
     private function setCache(string $type)
     {
         switch ($type) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Psr\Container;
+namespace CrowdSec\Vendor\Psr\Container;
 
 /**
  * No entry was found in the container.

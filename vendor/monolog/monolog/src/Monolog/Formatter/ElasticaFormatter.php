@@ -1,5 +1,6 @@
-<?php declare(strict_types=1);
+<?php
 
+declare (strict_types=1);
 /*
  * This file is part of the Monolog package.
  *
@@ -8,11 +9,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+namespace CrowdSec\Vendor\Monolog\Formatter;
 
-namespace Monolog\Formatter;
-
-use Elastica\Document;
-
+use CrowdSec\Vendor\Elastica\Document;
 /**
  * Format a log message into an Elastica Document
  *
@@ -26,12 +25,10 @@ class ElasticaFormatter extends NormalizerFormatter
      * @var string Elastic search index name
      */
     protected $index;
-
     /**
      * @var ?string Elastic search document type
      */
     protected $type;
-
     /**
      * @param string  $index Elastic Search index name
      * @param ?string $type  Elastic Search document type, deprecated as of Elastica 7
@@ -40,26 +37,21 @@ class ElasticaFormatter extends NormalizerFormatter
     {
         // elasticsearch requires a ISO 8601 format date with optional millisecond precision.
         parent::__construct('Y-m-d\TH:i:s.uP');
-
         $this->index = $index;
         $this->type = $type;
     }
-
     /**
      * {@inheritDoc}
      */
     public function format(array $record)
     {
         $record = parent::format($record);
-
         return $this->getDocument($record);
     }
-
     public function getIndex(): string
     {
         return $this->index;
     }
-
     /**
      * @deprecated since Elastica 7 type has no effect
      */
@@ -68,7 +60,6 @@ class ElasticaFormatter extends NormalizerFormatter
         /** @phpstan-ignore-next-line */
         return $this->type;
     }
-
     /**
      * Convert a log message into an Elastica Document
      *
@@ -83,7 +74,6 @@ class ElasticaFormatter extends NormalizerFormatter
             $document->setType($this->type);
         }
         $document->setIndex($this->index);
-
         return $document;
     }
 }

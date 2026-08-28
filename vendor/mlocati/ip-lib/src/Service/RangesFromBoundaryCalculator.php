@@ -1,11 +1,10 @@
 <?php
 
-namespace IPLib\Service;
+namespace CrowdSec\Vendor\IPLib\Service;
 
-use IPLib\Address\AddressInterface;
-use IPLib\Factory;
-use IPLib\Range\Subnet;
-
+use CrowdSec\Vendor\IPLib\Address\AddressInterface;
+use CrowdSec\Vendor\IPLib\Factory;
+use CrowdSec\Vendor\IPLib\Range\Subnet;
 /**
  * Helper class to calculate the subnets describing all (and only all) the addresses between two boundaries.
  *
@@ -19,7 +18,6 @@ class RangesFromBoundaryCalculator
      * @var \IPLib\Service\BinaryMath
      */
     private $math;
-
     /**
      * The number of bits used to represent addresses.
      *
@@ -28,21 +26,18 @@ class RangesFromBoundaryCalculator
      * @example 32 for IPv4, 128 for IPv6
      */
     private $numBits;
-
     /**
      * The bit masks for every bit index.
      *
      * @var string[]
      */
     private $masks;
-
     /**
      * The bit unmasks for every bit index.
      *
      * @var string[]
      */
     private $unmasks;
-
     /**
      * Initializes the instance.
      *
@@ -53,7 +48,6 @@ class RangesFromBoundaryCalculator
         $this->math = new BinaryMath();
         $this->setNumBits($numBits);
     }
-
     /**
      * Calculate the subnets describing all (and only all) the addresses between two boundaries.
      *
@@ -72,10 +66,8 @@ class RangesFromBoundaryCalculator
         }
         $result = array();
         $this->calculate($this->math->reduce($from->getBits()), $this->math->reduce($to->getBits()), $this->numBits, $result);
-
         return $result;
     }
-
     /**
      * Set the number of bits used to represent addresses (32 for IPv4, 128 for IPv6).
      *
@@ -94,7 +86,6 @@ class RangesFromBoundaryCalculator
         $this->masks = $masks;
         $this->unmasks = $unmasks;
     }
-
     /**
      * Calculate the subnets.
      *
@@ -107,7 +98,6 @@ class RangesFromBoundaryCalculator
     {
         if ($start === $end) {
             $result[] = $this->subnetFromBits($start, $this->numBits);
-
             return;
         }
         for ($index = $position - 1; $index >= 0; $index--) {
@@ -120,14 +110,12 @@ class RangesFromBoundaryCalculator
         }
         if ($startMasked === $start && $this->math->andX($this->math->increment($end), $this->unmasks[$position]) === '0') {
             $result[] = $this->subnetFromBits($start, $this->numBits - 1 - $position);
-
             return;
         }
         $middleAddress = $this->math->orX($start, $this->unmasks[$position]);
         $this->calculate($start, $middleAddress, $position, $result);
         $this->calculate($this->math->increment($middleAddress), $end, $position, $result);
     }
-
     /**
      * Create an address instance starting from its bits.
      *
@@ -137,15 +125,13 @@ class RangesFromBoundaryCalculator
      */
     private function addressFromBits($bits)
     {
-        $bits = str_pad($bits, $this->numBits, '0', STR_PAD_LEFT);
+        $bits = str_pad($bits, $this->numBits, '0', \STR_PAD_LEFT);
         $bytes = array();
         foreach (explode("\n", trim(chunk_split($bits, 8, "\n"))) as $byteBits) {
             $bytes[] = bindec($byteBits);
         }
-
         return Factory::addressFromBytes($bytes);
     }
-
     /**
      * Create an range instance starting from the bits if the address and the length of the network prefix.
      *
@@ -162,7 +148,6 @@ class RangesFromBoundaryCalculator
             return new Subnet($startAddress, $startAddress, $networkPrefix);
         }
         $endAddress = $this->addressFromBits(substr($bits, 0, -$numOnes) . str_repeat('1', $numOnes));
-
         return new Subnet($startAddress, $endAddress, $networkPrefix);
     }
 }
